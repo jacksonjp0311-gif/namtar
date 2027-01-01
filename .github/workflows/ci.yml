@@ -1,0 +1,37 @@
+name: Namtar CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      HIP_VISIBLE_DEVICES: "-1"
+      CUDA_VISIBLE_DEVICES: "-1"
+      ROCR_VISIBLE_DEVICES: "-1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Install Namtar (pure-CPU)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+      - name: Run Preregistered Laws N1-N7 Pytest Suite
+        run: python -m pytest -v
+      - name: Run Security and Hygiene Gate
+        run: python scripts/security_hygiene_gate.py
+      - name: Run Namtar CLI Self-Test
+        run: namtar self-test --brief

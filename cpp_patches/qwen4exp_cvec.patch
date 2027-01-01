@@ -1,0 +1,12 @@
+--- a/src/models/qwen4exp.cpp
++++ b/src/models/qwen4exp.cpp
+@@ -558,6 +558,9 @@
+ 
+         res_hc = build_hc_combine(res_hc, cur, ffn_mix.inject, il);
+ 
++        // Namtar Gear 1 hook: apply 2048-d control vector broadcast across all 4 HC streams
++        res_hc = build_cvec(res_hc, il);
++
+         // "l_last" is the layer output name that build_cvec and imatrix look for
+         cb(res_hc, "l_last", il);
+     }

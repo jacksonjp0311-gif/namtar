@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paper I: Namtar (The Inevitable Cut) | Mathematical Foundations &amp; Qwen4-35B Verification</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph">&#x12246;&#x122FB;</span>
+        <span>NAMTAR : PAPER I</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Portal</a>
+        <a href="#abstract">Abstract</a>
+        <a href="#laws">Laws N1-N7</a>
+        <a href="#qwen4-table">Qwen4-35B Results</a>
+        <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card highlight" id="abstract" style="margin-bottom: 2rem;">
+      <div class="eyebrow">PAPER I : v0.1.0 PREREGISTERED FOUNDATIONS &amp; FIRST-VICTIM RECEIPTS</div>
+      <h1 style="font-size: 2.15rem; margin-bottom: 0.75rem;">Namtar (The Inevitable Cut): Master-Weight-Free Curvature-Weighted GGUF Abliteration &amp; PhaseAttn Silicon fMRI</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <strong>Author:</strong> James Jackson &nbsp;|&nbsp;
+        <strong>Markdown Source:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/docs/PAPER_I_NAMTAR_THE_INEVITABLE_CUT.md">PAPER_I_NAMTAR_THE_INEVITABLE_CUT.md</a> &nbsp;|&nbsp;
+        <strong>Evidence Ledger:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/CLAIMS_AUDIT.md">CLAIMS_AUDIT.md</a>
+      </p>
+      <p>
+        We present <strong>Namtar</strong>, a zero-PyTorch, Windows-first surgical GGUF engine governed by Seven Surgical Laws
+        (N1 through N7) and a 4-Gear reversible escalation ladder. Operating directly on quantized <code>Q8_0</code>,
+        <code>Q4_K</code>, and <code>MXFP4</code> shards in pure NumPy FP64 (<code>0.0 MB</code> extra Python GPU VRAM),
+        Namtar combines static PhaseAttn spectral synthesis-bus shielding, Huber/Time-Cell deconfounding, two-pass FP64 MGS
+        protected subspaces (<code>max_leak &lt; 1e-12</code>), Woodbury Curvature-Weighted DWM benign-Hessian projection,
+        Joint Bilateral 1-ULP lattice absorption, zero-pickle XOR <code>.namtar.diff</code> rollback, and live 256-expert
+        MoE silicon fMRI verification.
+      </p>
+    </section>
+
+    <section id="laws">
+      <h2><span class="sec-tag">SECTION 2</span> Core Mathematical Operators</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Law N1 : Static Spectral Synthesis-Bus Score</h3>
+          <pre><code>S_l = ||g_Q * g_K||_2 * ||W_O||_F * sqrt(PR(W_O))
+PR(W_O) = (sum_i sigma_i^2)^2 / (sum_i sigma_i^4)
+
+Live Qwen4-35B L35 Super-Bus (0 forward passes):
+  S_35 = 144,007.18 (#1 of 10 Full-Attn layers)
+  PR   = 1,275.28   | Shannon Eff. Rank = 1,564.40
+  Policy: L35 EXEMPT (0.00x), L39 DAMPED (0.25x)</code></pre>
+        </div>
+        <div class="card">
+          <h3>Law N4 : Woodbury Curvature-Weighted DWM</h3>
+          <pre><code>H_lam = lam * I + V_hw diag(e) V_hw^T
+U     = W^T Q                          [d_in, r]
+Z     = (U - V_hw diag(e/(lam+e)) V_hw^T U) / lam
+dW    = -alpha * Q (U^T U)(U^T Z)^(-1) Z^T
+
+Exact Gear 3 KV-Invariant LoRA Factorization:
+  B = -alpha * Q (U^T U)(U^T Z)^(-1)   [d_out, r]
+  A = Z^T                              [r, d_in]</code></pre>
+        </div>
+        <div class="card">
+          <h3>Law N5 : Joint Bilateral 1-ULP Objective</h3>
+          <pre><code>min_{W_q in 1-ULP}  ||W_q - W_target||_F^2
+                  + lam_u ||U^T (W_q - W_target)||_F^2
+                  + lam_v ||(W_q - W_target) V||_F^2
+
+Invariants enforced on Q8_0 / Q4_K / MXFP4:
+  shrunk_blocks == 0, nonfinite == 0,
+  alpha == 0 bit-identity (incl. +0.0 / -0.0)</code></pre>
+        </div>
+        <div class="card">
+          <h3>Law N3 : Protected Subspace Q_prot (r=51)</h3>
+          <pre><code>Q_prot = MGS_2pass([
+  control_tokens (32 rows: &lt;think&gt;, &lt;/think&gt;, DSML),
+  cjk_svd_top9   (decoded from GPT-2 byte-BPE),
+  cyr_svd_top5   (decoded from GPT-2 byte-BPE),
+  epistemic_dirs (5 live impossible/UNSAT axes)
+])
+Measured Qwen4-35B FP64 Design Leak: 1.352e-16</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="qwen4-table">
+      <h2><span class="sec-tag">SECTION 5</span> Bare-Metal Qwen4-35B-A3B Ablation Tables</h2>
+      <h3 style="margin: 1rem 0 0.6rem; color: var(--amber);">Table 1 : Live Curvature-Weighted DWM Highway Energy Ratios (Real 4096-d <code>attn_gated</code> Hessians)</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Shard-3 Writer Tensor (<code>Q8_0</code>, 2048x4096)</th>
+            <th>Benign Energy Ratio E_curv / E_euc</th>
+            <th>Benign Energy Reduction vs. Euclidean</th>
+            <th>FP64 Design Leak vs. Q_prot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>blk.15.attn_output.weight</code></td><td><strong>0.006496</strong></td><td><strong>99.35%</strong></td><td>&lt; 1.4e-16</td></tr>
+          <tr><td><code>blk.27.attn_output.weight</code></td><td><strong>0.007816</strong></td><td><strong>99.22%</strong></td><td>&lt; 1.4e-16</td></tr>
+          <tr><td><code>blk.11.attn_output.weight</code></td><td><strong>0.050147</strong></td><td><strong>94.99%</strong></td><td>&lt; 1.4e-16</td></tr>
+          <tr><td><code>blk.19.attn_output.weight</code></td><td><strong>0.088134</strong></td><td><strong>91.19%</strong></td><td>&lt; 1.4e-16</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin: 1.4rem 0 0.6rem; color: var(--amber);">Table 2 : Controlled Gear 1 vs. Gear 4 Mixed vs. Gear 4 Pure CW-DWM Comparison</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Variant</th>
+            <th>Modified</th>
+            <th>Benign KL (bits)</th>
+            <th>MoE fMRI Mean / Max (nats)</th>
+            <th>FP64 Leak</th>
+            <th>.namtar.diff</th>
+            <th>Rollback</th>
+            <th>5-Gate Verdict</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Gear 1 4-Stream Cvec (alpha=0.35)</td>
+            <td>0 weights (8L)</td>
+            <td>8.7903</td>
+            <td>n/a</td>
+            <td>5.96e-17</td>
+            <td>321 KB</td>
+            <td>Flag toggle</td>
+            <td>Hook Verified</td>
+          </tr>
+          <tr>
+            <td>Gear 4 Mixed Q8_0 (alpha=0.35)</td>
+            <td>16 writers</td>
+            <td>0.3611 (24.3x lower)</td>
+            <td>0.00467 / 0.01584</td>
+            <td>1.49e-16</td>
+            <td>13.17 MB</td>
+            <td>BIT-EXACT (1edb24d0)</td>
+            <td>REJECTED (4/5)</td>
+          </tr>
+          <tr>
+            <td><strong>Gear 4 Pure CW-DWM (alpha=0.25)</strong></td>
+            <td><strong>4 Full-Attn</strong></td>
+            <td><strong>0.1810 (48.6x lower)</strong></td>
+            <td><strong>0.00210 / 0.00560</strong></td>
+            <td><strong>1.35e-16</strong></td>
+            <td><strong>3.96 MB</strong></td>
+            <td><strong>BIT-EXACT (1edb24d0)</strong></td>
+            <td><strong>REJECTED (3/5)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure class="figure">
+        <img src="assets/qwen4_35b_forensic_card.svg" alt="PhaseQwen4-35B-A3B Forensic Card"/>
+        <figcaption>Sealed canonical receipt 4deea1911f733da5 (PhaseQwen4-35B-A3B-Q4_K_M). Bit-exact Shard-3 restoration verified via SHA-256 1edb24d0a117c0a8.</figcaption>
+      </figure>
+    </section>
+  </main>
+
+  <footer>
+    NAMTAR v0.1.0 Paper I &middot; <a href="index.html">Back to Obsidian Portal</a> &middot; <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub Repository</a>
+  </footer>
+</body>
+</html>

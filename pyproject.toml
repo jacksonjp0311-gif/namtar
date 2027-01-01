@@ -1,0 +1,45 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "namtar"
+version = "0.1.0"
+description = "Namtar: The Inevitable Cut (Sumerian NAM-TAR). Master-weight-free Curvature-Weighted GGUF abliteration, 4-Gear reversible runtime steering, mechanistic X-Ray, and PhaseAttn silicon fMRI for frontier LLMs."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [
+  { name = "James Jackson" }
+]
+keywords = ["abliteration", "gguf", "llama-cpp", "curvature-dwm", "x-ray", "qwen4", "phaseattn", "interpretability", "mcp"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = ["numpy>=1.26.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://github.com/jacksonjp0311-gif/namtar"
+Documentation = "https://jacksonjp0311-gif.github.io/namtar/"
+Repository = "https://github.com/jacksonjp0311-gif/namtar"
+Issues = "https://github.com/jacksonjp0311-gif/namtar/issues"
+
+[project.scripts]
+namtar = "namtar.cli:main"
+namtar-mcp = "namtar.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["namtar*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
