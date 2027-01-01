@@ -588,14 +588,17 @@ class NamtarShardPatcher:
         absorption: AbsorptionMode = "bilat-auto",
         diff_out_path: str | Path | None = None,
         cartridge_name: str = "B20_positive_cone",
+        swiglu_neuron_masks: dict[int, np.ndarray] | None = None,
+        swiglu_extra_gain: float = 1.0,
+        use_b26_hessian_weighting: bool = True,
     ) -> dict[str, Any]:
-        """B20/B21: Anisotropic Positive-Facet Cone Cut (`sign=-1`) or Basin Deepening (`sign=+1`).
-
-        Combines B19/B20 positive-facet multi-mode bases, B06 per-layer alpha weighting,
-        B07 multi-token FD benign Hessians, Law N3 `Q_prot` FP64 orthogonalization, and
-        Law N5 preserve-or-grow Joint Bilateral 1-ULP GGUF writing with `.namtar.diff`.
+        """B20/B21/B24/B26: Anisotropic Positive-Facet Cone Cut (`sign=-1`), Basin Deepening
+        (`sign=+1`), optional B24 Nonlinear SwiGLU Conditional Gate Masking on `ffn_down`, and
+        B26 Hessian-Weighted Babai Lattice absorption with `.namtar.diff`.
         """
+        from namtar.math.codecs_gguf import build_b26_hessian_weighted_basis
         from namtar.math.curvature_dwm import anisotropic_cw_dwm_lowrank_fp64
+        from namtar.math.swiglu_conditional import apply_swiglu_conditional_cut_fp64
 
         ro_shards = set(self.contract.readonly_hardlink_shards)
         exempt_layers = set(self.contract.exempt_layers.keys())
@@ -635,21 +638,53 @@ class NamtarShardPatcher:
                 continue
 
             v_hw, ev, tr = hessians_lowrank[w.tensor_name]
-            res = anisotropic_cw_dwm_lowrank_fp64(
-                w_orig, q_orth, alphas_eff, v_hw, ev, tr, rho=rho, sign=sign
-            )
+            if (
+                swiglu_neuron_masks is not None
+                and w.family == "ffn_down"
+                and w.layer in swiglu_neuron_masks
+                and swiglu_neuron_masks[w.layer].shape[0] == w_orig.shape[1]
+            ):
+                sw_res = apply_swiglu_conditional_cut_fp64(
+                    w_orig,
+                    q_orth,
+                    swiglu_neuron_masks[w.layer],
+                    mode_alphas=alphas_eff * float(swiglu_extra_gain),
+                    q_prot=qp_chk,
+                    hessian_lowrank=(v_hw, ev, tr),
+                    rho=rho,
+                    sign=sign,
+                )
+                w_new_mat = sw_res["w_new"]
+                delta_mat = sw_res["delta"]
+                dwm_summary = {
+                    "benign_energy_ratio": sw_res["benign_energy_ratio"],
+                    "conditional_active_neurons": sw_res["active_neurons"],
+                    "b24_swiglu_masked": True,
+                }
+            else:
+                res = anisotropic_cw_dwm_lowrank_fp64(
+                    w_orig, q_orth, alphas_eff, v_hw, ev, tr, rho=rho, sign=sign
+                )
+                w_new_mat = res.w_new
+                delta_mat = res.delta
+                dwm_summary = res.to_summary_dict()
+
             fp64_leak = 0.0
             if qp_chk is not None:
-                dn = float(np.linalg.norm(res.delta))
+                dn = float(np.linalg.norm(delta_mat))
                 if dn > 1e-15:
-                    fp64_leak = float(np.linalg.norm(qp_chk.T @ res.delta) / dn)
+                    fp64_leak = float(np.linalg.norm(qp_chk.T @ delta_mat) / dn)
             max_fp64_leak = max(max_fp64_leak, fp64_leak)
 
             subspace_u = np.concatenate([q_orth, qp_chk[:, : min(20, qp_chk.shape[1])]], axis=1) if qp_chk is not None else q_orth
-            subspace_v = v_hw[:, : min(24, v_hw.shape[1])]
+            subspace_v = (
+                build_b26_hessian_weighted_basis(v_hw, ev, tr, max_cols=24)
+                if use_b26_hessian_weighting
+                else v_hw[:, : min(24, v_hw.shape[1])]
+            )
             raw_new, aud = encode_gguf_tensor_bytes(
                 w.type_name,
-                res.w_new,
+                w_new_mat,
                 orig_raw,
                 absorption=absorption,
                 subspace_u=subspace_u,
@@ -679,7 +714,7 @@ class NamtarShardPatcher:
                 "type": w.type_name,
                 "rank": int(q_orth.shape[1]),
                 "mode_alphas": [round(float(x), 5) for x in alphas_eff],
-                "dwm": res.to_summary_dict(),
+                "dwm": dwm_summary,
                 "fp64_design_prot_leak": float(f"{fp64_leak:.3e}"),
                 "grown_blocks": aud.grown_blocks,
             })

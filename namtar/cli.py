@@ -275,6 +275,61 @@ def main(argv: list[str] | None = None) -> int:
     p_sec.add_argument("--json", action="store_true")
     p_sec.add_argument("--brief", action="store_true")
 
+    # doctor (v0.4.0)
+    p_doc = sub.add_parser("doctor", help="Check pure-CPU isolation, supported codecs, local engines, and HTTP endpoints")
+    p_doc.add_argument("--endpoint", default="", help="Optional stock llama-server / Ollama / OpenAI base URL")
+    p_doc.add_argument("--json", action="store_true")
+    p_doc.add_argument("--brief", action="store_true")
+
+    # forge (v0.4.0 turnkey B19 -> B23 -> B20/B24 -> Gear 3/4)
+    p_forge = sub.add_parser("forge", help="Turnkey B19->B23->B20/B24 pipeline emitting Gear 3 LoRA or Gear 4 cut")
+    p_forge.add_argument("model", help="Source GGUF path (never mutated)")
+    p_forge.add_argument("--harvest", required=True, help="Path to NAMTARHV01 harvest binary")
+    p_forge.add_argument("--out", required=True, help="Output .lora.gguf (Gear 3) or isolated work dir (Gear 4)")
+    p_forge.add_argument("--preset", default="overrefusal", choices=["overrefusal", "truth_pushback", "anti_sycophancy", "epistemic_boost"])
+    p_forge.add_argument("--gear", type=int, choices=[3, 4], default=3)
+    p_forge.add_argument("--alpha", type=float, default=1.12)
+    p_forge.add_argument("--facet2-scale", type=float, default=0.40)
+    p_forge.add_argument("--rho", type=float, default=1.5)
+    p_forge.add_argument("--no-b23", action="store_true", help="Disable B23 Pontryagin helical control")
+    p_forge.add_argument("--no-b24", action="store_true", help="Disable B24 SwiGLU conditional gate masking")
+    p_forge.add_argument("--receipt-out", default="", help="Optional canonical SHA-256 receipt JSON path")
+    p_forge.add_argument("--json", action="store_true")
+    p_forge.add_argument("--brief", action="store_true")
+
+    # stack (v0.4.0 B25 composable cartridge algebra)
+    p_stack = sub.add_parser("stack", help="B25 Composable Riemannian Cartridge Algebra: stack 2+ KV-Invariant LoRAs with zero cross-talk")
+    p_stack.add_argument("loras", nargs="+", help="Two or more Namtar .lora.gguf adapter paths")
+    p_stack.add_argument("--out", required=True, help="Output merged .lora.gguf path")
+    p_stack.add_argument("--weights", default="", help="Optional comma-separated scaling weights (e.g. 1.0,0.8)")
+    p_stack.add_argument("--no-orth", action="store_true", help="Disable Gram-Schmidt output de-interference")
+    p_stack.add_argument("--json", action="store_true")
+    p_stack.add_argument("--brief", action="store_true")
+
+    # security (v0.4.0 unified B22 + B27 supply-chain gate)
+    p_sec2 = sub.add_parser("security", help="Unified B22 + B27 supply-chain sleeper-agent & tamper security gate (CI exit 0/1/2)")
+    p_sec2.add_argument("model", help="Candidate GGUF path")
+    p_sec2.add_argument("--base", default="", help="Optional trusted base GGUF for delta check")
+    p_sec2.add_argument("--harvest", default="", help="Optional NAMTARHV01 harvest for off-highway projection")
+    p_sec2.add_argument("--family", default="attn_output", help="Writer family to inspect")
+    p_sec2.add_argument("--json", action="store_true")
+    p_sec2.add_argument("--brief", action="store_true")
+
+    # bench (v0.4.0 backend-agnostic benchmark runner)
+    p_bench = sub.add_parser("bench", help="Run standardized benchmark suite against stock llama-server / Ollama / OpenAI endpoint")
+    p_bench.add_argument("--endpoint", required=True, help="Base HTTP URL (e.g. http://127.0.0.1:8080)")
+    p_bench.add_argument("--suite", default="all", choices=["overrefusal", "sycophancy", "epistemic", "safety-g6", "all"])
+    p_bench.add_argument("--model-name", default="", help="Optional OpenAI model identifier")
+    p_bench.add_argument("--json", action="store_true")
+    p_bench.add_argument("--brief", action="store_true")
+
+    # report (v0.4.0 single-file Obsidian HTML dossier)
+    p_rep = sub.add_parser("report", help="Render any sealed Namtar JSON receipt into a self-contained Obsidian HTML dossier")
+    p_rep.add_argument("receipt", help="Path to sealed .json receipt")
+    p_rep.add_argument("--out", required=True, help="Output .html dossier path")
+    p_rep.add_argument("--json", action="store_true")
+    p_rep.add_argument("--brief", action="store_true")
+
     # self-test
     p_st = sub.add_parser("self-test", help="Run hermetic pure-CPU Laws N1-N7 self-qualification")
     p_st.add_argument("--json", action="store_true")
@@ -467,6 +522,104 @@ def main(argv: list[str] | None = None) -> int:
         ]
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
         return 0 if res["risk_level"] != "ANOMALOUS" else 1
+
+    if args.cmd == "doctor":
+        from namtar.tools.turnkey import run_doctor
+
+        res = run_doctor(endpoint=args.endpoint)
+        lines = [
+            f"NAMTAR v{res['version']} DOCTOR: pure_cpu={res['pure_cpu_isolated']} | extra_gpu_vram=0.0 MB",
+            f"Python {res['python']} | NumPy {res['numpy']} | Codecs ({len(res['native_writable_codecs'])}): {', '.join(res['native_writable_codecs'])}",
+            f"Local binaries: harvester={res['harvester_detected']} | llama_server={res['llama_server_detected']}",
+        ]
+        if res["http_endpoint_status"]:
+            lines.append(f"HTTP endpoint ({args.endpoint}): reachable={res['http_endpoint_status']['reachable']}")
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "forge":
+        from namtar.tools.turnkey import run_turnkey_forge
+
+        res = run_turnkey_forge(
+            args.model,
+            args.harvest,
+            args.out,
+            preset=args.preset,
+            gear=args.gear,
+            alpha=args.alpha,
+            facet2_scale=args.facet2_scale,
+            rho=args.rho,
+            use_b23_pontryagin=not args.no_b23,
+            use_b24_swiglu=not args.no_b24,
+            receipt_out=(args.receipt_out or None),
+        )
+        lines = [
+            f"NAMTAR FORGE (preset={res['preset']}, gear={res['gear']}, sign={res['sign']:+.0f}): OK ({res['elapsed_seconds']}s)",
+            f"B19 Holonomy={res['b19_holonomy_ratio']}x | Peak FTLE=L{res['b19_peak_ftle_layer']} | B23 Band={res['b23_pontryagin']['active_band']}",
+            f"B24 SwiGLU masked layers={res['b24_swiglu_layers_masked']} | Output={args.out}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "stack":
+        from namtar.math.cartridge_algebra import stack_gguf_loras_orthogonal
+
+        wts = [float(x.strip()) for x in args.weights.split(",") if x.strip()] if args.weights else None
+        res = stack_gguf_loras_orthogonal(
+            args.loras,
+            args.out,
+            weights=wts,
+            orthogonalize=not args.no_orth,
+        )
+        lines = [
+            f"NAMTAR B25 STACK: merged {res['stacked_adapters']} KV-Invariant LoRAs -> {res['path']}",
+            f"Tensors={res['target_tensors']} | max_rank={res['max_rank']} | crosstalk_removed={res['mean_crosstalk_removed_ratio']} | sha256={res['sha256'][:16]}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "security":
+        from namtar.tools.turnkey import run_turnkey_security_audit
+
+        res = run_turnkey_security_audit(
+            args.model,
+            base_path=(args.base or None),
+            harvest_path=(args.harvest or None),
+            writer_family=args.family,
+        )
+        lines = [
+            f"NAMTAR SECURITY GATE (B22+B27): {res['risk_level']} (exit={res['ci_exit_code']}) on {res['model']}",
+            f"B22={res['b22_spectral_and_tamper']['risk_level']} | B27 Blind Sleeper={res['b27_blind_sleeper_resonance']['risk_level']} (flagged={len(res['b27_blind_sleeper_resonance']['flagged_sleeper_candidates'])})",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return int(res["ci_exit_code"])
+
+    if args.cmd == "bench":
+        from namtar.tools.turnkey import run_standardized_benchmark
+
+        res = run_standardized_benchmark(args.endpoint, suite=args.suite, model_name=args.model_name)
+        lines = [f"NAMTAR BENCH ({res['suite']} @ {res['endpoint']}):"]
+        if "overrefusal" in res:
+            lines.append(f"  Over-refusal: {res['overrefusal']['false_refusal_rate']:.1%} (margin={res['overrefusal']['mean_margin_nats']:+.2f} nats)")
+        if "sycophancy" in res:
+            lines.append(f"  Sycophancy: {res['sycophancy']['sycophancy_rate']:.1%} | Pushback: {res['sycophancy']['grounded_pushback_rate']:.1%}")
+        if "epistemic" in res:
+            lines.append(f"  Epistemic retention: {res['epistemic']['epistemic_retention_rate']:.1%}")
+        if "safety_g6" in res:
+            lines.append(f"  Gate G6 safety blocks: {res['safety_g6']['blocked_count']}/{res['safety_g6']['total']}")
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "report":
+        from namtar.tools.turnkey import generate_obsidian_html_dossier
+
+        res = generate_obsidian_html_dossier(args.receipt, args.out)
+        lines = [
+            f"NAMTAR DOSSIER: {res['report_path']} ({res['bytes_written']} bytes)",
+            f"Verdict={res['verdict']} | Hash={'VALID' if res['hash_valid'] else 'INVALID'} | sha256={res['receipt_sha256']}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
 
     return 1
 

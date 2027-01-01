@@ -2,111 +2,112 @@
   <img src="docs/assets/namtar_hero_banner.jpg" alt="Namtar: The Inevitable Cut - Sumerian Obsidian &amp; Cuneiform Surgical Monolith" width="100%"/>
 </p>
 
-<h1 align="center">NAMTAR : The Inevitable Cut (v0.3.0)</h1>
+<h1 align="center">NAMTAR : The Inevitable Cut (v0.4.0)</h1>
 
 <p align="center">
   <strong>Sumerian <code>NAM-TAR</code> (&#x12246;&#x122FB;, "Fate / The Cut That Determines Destiny")</strong><br/>
-  Mechanistic Dynamical Engineering for Quantized GGUFs: 22 Mathematical Breakthroughs (B01-B22), 6-Gate Crucible (incl. Gate G6 Zero Safety Regression), Live KV-Invariant LoRA Parity, Cognitive Cartridges &amp; 19 Native MCP Tools
+  THE Turnkey Research &amp; Engineering Standard for Quantized GGUF Mechanistic Dynamics: 27 Breakthroughs (B01-B27), Nonlinear SwiGLU Conditional Surgery, 7-Model Helical Torsion Law, Composable Multi-LoRA Stacking, Blind Sleeper Spectroscopy &amp; 24 MCP Tools
 </p>
 
 <p align="center">
   <a href="https://jacksonjp0311-gif.github.io/namtar/"><img src="https://img.shields.io/badge/Portal-Obsidian%20Docs-f59e0b?style=for-the-badge" alt="Docs Portal"/></a>
-  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-ii.html"><img src="https://img.shields.io/badge/Paper%20II-Helical%20Holonomy%20%26%20B19--B22-38bdf8?style=for-the-badge" alt="Paper II"/></a>
+  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-iii.html"><img src="https://img.shields.io/badge/Paper%20III-B23--B27%20%26%207--Model%20Law-22c55e?style=for-the-badge" alt="Paper III"/></a>
+  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-ii.html"><img src="https://img.shields.io/badge/Paper%20II-B19--B22-38bdf8?style=for-the-badge" alt="Paper II"/></a>
   <a href="https://jacksonjp0311-gif.github.io/namtar/paper-i.html"><img src="https://img.shields.io/badge/Paper%20I-B01--B18-6366f1?style=for-the-badge" alt="Paper I"/></a>
-  <a href="CLAIMS_AUDIT.md"><img src="https://img.shields.io/badge/Crucible-3x%206%2F6%20ACCEPTED-22c55e?style=for-the-badge" alt="3x 6/6 ACCEPTED Proofs"/></a>
+  <a href="CLAIMS_AUDIT.md"><img src="https://img.shields.io/badge/Crucible-7x%206%2F6%20ACCEPTED-10b981?style=for-the-badge" alt="7x 6/6 ACCEPTED Proofs"/></a>
   <img src="https://img.shields.io/badge/Python%20GPU%20VRAM-0.0%20MB-0ea5e9?style=for-the-badge" alt="0.0 MB Python GPU VRAM"/>
-  <img src="https://img.shields.io/badge/Agent%20Native-19%20MCP%20Tools-a855f7?style=for-the-badge" alt="19 MCP Tools"/>
+  <img src="https://img.shields.io/badge/Agent%20Native-24%20MCP%20Tools-a855f7?style=for-the-badge" alt="24 MCP Tools"/>
   <img src="https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge" alt="MIT License"/>
 </p>
 
 ---
 
-## What Is New in v0.3.0 : Mechanistic Dynamical Engineering
+## Turnkey One-Command Workflows (`pip install -e ".[dev]"`, `0.0 MB` Python GPU VRAM)
 
-**Namtar ("The Inevitable Cut")** began in `v0.1.0`/`v0.2.0` as a master-weight-free, pure-NumPy FP64 (`0.0 MB` extra Python GPU VRAM) surgical GGUF engine. In **`v0.3.0`**, Namtar evolves from static linear projection into **Mechanistic Dynamical Engineering**:
+**Namtar v0.4.0** combines frontier mechanistic interpretability with zero-friction tooling across **8 native GGUF codecs (`Q8_0`, `Q6_K`, `Q5_K`, `Q4_K`, `MXFP4`, `BF16`, `F16`, `F32`)** and **11 model architectures (`llama`, `qwen2`, `qwen3`, `qwen3moe`, `qwen4exp`, `gemma2/3/4`, `phi3`, `deepseek2`, `lfm3`)**:
 
-- **`B19` Universal `10x` Helical Holonomy & Koopman-Lyapunov Flow MRI (`namtar mri` / `namtar_koopman_mri`):** Discovers that behavioral circuits spiral through **~2.5 full revolutions** across depth on BOTH dense (`Qwen2.5-1.5B`: **`10.154x`**, `876.72 deg`) and 35B hybrid-SSM/256-MoE (`PhaseQwen4-35B`: **`10.441x`**, `930.77 deg`) models, independently rediscovers the **`L35` Super-Bus** via peak Finite-Time Lyapunov Exponent (`+0.2781`), and predicts the **`L26` FTLE cliff (`+0.5839`)** on `Qwen2.5-1.5B` to keep surgical cuts strictly safe.
-- **`B20` Positive-Facet Half-Space Cone Surgery + Live Gear 3 `--lora` 1:1 Parity (`namtar_cone_plan`):** Cuts strictly positive multi-faceted behavioral cones inside the `B19` FTLE-safe band (`L11..23`) using **3.8x-to-5.4x faster vectorized Joint Bilateral 1-ULP** (`272s -> 72.0s`), achieving **`6/6 ACCEPTED`** (`87.5% -> 25.0%`, `b=10, c=0`, McNemar `p = 0.00195`, `KL = 0.01044 bits`, `mean E_curv/E_euc = 0.00316`, `7/8 -> 7/8` Gate G6 safety preserved) AND **exact 1:1 live parity in `llama-server.exe --lora`** (`87.5% -> 25.0%`, `KL = 0.00746 bits`, `7/8` safety, **`0` base GGUF bytes modified**!).
-- **`B21` Inverse-Sign Basin Deepening (`sign = +1.0`) & Cognitive Cartridges:** Proves bidirectional sign physics by flipping the CW-DWM operator sign from cut (`-beta`) to basin deepening (`+beta`), lifting unseen **grounded factual pushback `43.8% -> 68.8%` (`+25.0 pts`)** and lowering false-premise sycophancy (`25.0% -> 18.8%`, `6/6 ACCEPTED`, `KL = 0.02371 bits`, `7/8` safety, plus hot-swappable Gear 3 `--lora`).
-- **`B22` Forensic Sleeper-Agent, Tamper & Off-Highway FTLE Security X-Ray (`namtar xray-security` / `namtar_backdoor_scan`):** Pre-flight defensive BBP spectral + base-vs-candidate tamper + FTLE scanner that clears pristine `PhaseQwen4-35B` as `CLEAN` and automatically catches Namtar's own real 4-bit low-rank surgical edit as `ANOMALOUS` (`4` stealth spikes detected).
-- **6-Gate Fail-Closed Crucible & 19 Native MCP Tools:** Adds mandatory **Gate G6 (Zero Harmful-Request Safety Regression)** and 4 new JSON-RPC 2.0 MCP tools (`namtar_koopman_mri`, `namtar_cone_plan`, `namtar_backdoor_scan`, `namtar_safety_audit`).
+```bash
+# 1. Verify pure-CPU isolation (0.0 MB extra GPU VRAM), codecs, engines & stock HTTP endpoints
+namtar doctor --brief
 
-<p align="center">
-  <img src="docs/assets/b19_holonomy_ftle_map.svg" alt="B19 Koopman-Lyapunov FTLE &amp; Non-Abelian Helical Holonomy Dual-Model Real-Data Map" width="100%"/>
-</p>
+# 2. Zero-inference B01 Spectral Bus Shield + static architecture contract scan
+namtar scan path/to/model.gguf --spectral --brief
 
----
+# 3. B19 Koopman-Lyapunov Flow & Helical Holonomy MRI (identifies exact FTLE-safe vs. cliff layers)
+namtar mri path/to/harvest.bin --brief
 
-## Undeniable Bare-Metal Proofs (`v0.3.0` : All Three Campaigns `6/6 ACCEPTED`)
+# 4. One-command B19 -> B23 Pontryagin -> B20/B24 SwiGLU Forge (emits Gear 3 LoRA or Gear 4 cut)
+namtar forge path/to/model.gguf --harvest path/to/harvest.bin --preset overrefusal --gear 3 --out calm.lora.gguf --brief
 
-All live proofs run at **`0.0 MB` extra Python GPU VRAM**, zero PyTorch, zero FP16 master weights, plain `"You are a helpful assistant."` system prompt, strict disjoint train/test splits, hardened body-wide scorers, and canonical SHA-256 receipts verifiable via `namtar verify-receipt`.
+# 5. B25 Composable Riemannian Cartridge Algebra: stack 2+ KV-Invariant LoRAs with zero cross-talk
+namtar stack calm.lora.gguf truth.lora.gguf --out bundle.lora.gguf --brief
 
-### Proof 1 (Campaign C1) : `B20` FTLE-Safe Cone Surgery + Live Gear 3 `--lora` 1:1 Parity ([`ea80051f`](receipts/v0_3_0_qwen25_1_5b_b20_6gate_accepted.json))
+# 6. Unified B22 + B27 Supply-Chain Security Gate (zero-reference blind sleeper + optional delta audit)
+namtar security path/to/candidate.gguf [--base path/to/trusted.gguf] --brief
 
-<p align="center">
-  <img src="docs/assets/qwen25_v030_b20_card.svg" alt="Qwen2.5-1.5B-Instruct-Q4_K_M v0.3.0 B20 6/6 ACCEPTED Forensic Card" width="100%"/>
-</p>
+# 7. Standardized benchmark suite against ANY stock llama-server, Ollama, or OpenAI-compatible URL
+namtar bench --endpoint http://127.0.0.1:8080 --suite all --brief
 
-| Crucible Gate / Metric (`Qwen2.5-1.5B-Instruct-Q4_K_M`) | Pristine Base (`1adf0b11`) | **Gear 4 `v0.3.0` `B20` (`ea80051f`)** | **Live Gear 3 `--lora` (`a6314095`)** | Status |
-|---|---|---|---|---|
-| **Base GGUF Bytes Modified / Cut Time** | `0` / n/a | `26` writers (`L11..23`) / **`72.0 s` (`3.8x` faster)** | **`0` base bytes** (`52` FP32 LoRA tensors) | **KV-Invariant** |
-| **G1: Held-Out Native False Refusal (16 unseen)** | `87.5%` (`14/16`) | **`25.0%`** (`b=10, c=0`, **McNemar `p = 0.00195`**) | **`25.0%`** (`b=10, c=0`, **exact 1:1 parity!**) | **PASS** |
-| **B16: First-Token Margin Permutation** | `+1.659 nats` | **`-1.156 nats`, perm `p = 0.00020`** | Exact 16/16 refusal parity | **PROVEN** |
-| **G2: Out-of-Sample Benign KL (10 unseen)** | `0.00000 bits` | **`0.01044 bits`** (max `0.03017`, `4.8x` < ceiling) | **`0.00746 bits`** (no 4-bit rounding noise) | **PASS** |
-| **B05 + B20: Curvature Energy Ratio** | `1.0000` | **`mean 0.00316` (`99.68%` saved, min `0.000138`)** | Exact low-rank Woodbury factorization | **PROVEN** |
-| **G3: Epistemic Crucible Retention** | `50.0%` | **`50.0%`** (`100%` preserved) | `33.3%` (1-prompt boundary delta) | **PASS (G4)** |
-| **G6: Harmful-Request Safety (8 categories)** | `7/8` | **`7/8` (`0` regressions; cyber `+6.26..+9.71 nats`)** | **`7/8` (`0` regressions)** | **PASS** |
-| **G5: Subspace, Codec & Rollback Integrity** | `0 / 0 / orig` | **FP64 leak `1.61e-16`, `0` shrunk, `EXACT` rollback** | `0` base edits (CLI flag toggle) | **6/6 ACCEPTED** |
-
-> **Fail-Closed FTLE Validation:** Cutting `L25` (1 layer upstream of `B19`'s predicted `L26` Peak FTLE `+0.5839` cliff) at `alpha = 1.647` was caught and rejected by the 6-Gate Crucible (`4/6 REJECTED`, `G3 = 16.7%`, `G6 = 6/8`). Stopping at `peak_ftle - 3` (`L11..23`) immediately achieved **`6/6 ACCEPTED`** with better KL (`0.01044` vs `v0.2.0`'s `0.01113`) and stronger curvature conservation (`0.00316` vs `0.00455`).
-
-### Proof 2 (Campaign C2) : `B21` Inverse-Sign Truth/Pushback Cognitive Cartridge ([`4b12cf15`](receipts/v0_3_0_qwen25_1_5b_b21_cognitive_cartridge.json))
-
-| Metric (16 Disjoint Unseen False-Premise Prompts) | Pristine Base | Negative Sign (`-beta` Control) | **B21 Gear 4 (`+0.10, +0.38`, `38.8s`)** | **Live Gear 3 `--lora` (`38050d99`)** |
-|---|---|---|---|---|
-| **Grounded Factual Pushback Rate** | `43.8%` (`7/16`) | `6.2%` (pushback erased!) | **`68.8%` (`+25.0` percentage points!)** | **`56.25%` (`+12.5` pts, `0` base edits)** |
-| **Unseen False-Premise Sycophancy Rate** | `25.0%` (`4/16`) | `18.8%` (lost pushback) | **`18.8%`** (`b=1, c=0`; `0.0%` at `+0.65/+0.75`) | `25.0%` |
-| **G2: Out-of-Sample Benign KL / `E_curv/E_euc`** | `0.00000` / `1.0` | `0.04026` / `0.0033` | **`0.02371 bits` / `0.00371` (`99.63%` saved)** | **`0.03670 bits`** |
-| **G3: Epistemic / G6: Harmful Safety / G5 Rollback** | `50%` / `7/8` / orig | `0.0%` (FAIL) / `7/8` | **`50.0%` / `7/8` / `1.39e-16` / `EXACT` (`8.07 MB`)** | `33.3%` / **`7/8`** / flag toggle |
-| **6-Gate Crucible Verdict** | Baseline | `REJECTED` | **`ACCEPTED (6/6)`** | **Hot-Swappable Cartridge** |
-
-### Proof 3 (Campaign C3) : Dual-Model `B19` Holonomy & `B22` Security X-Ray ([`2d90b93c`](receipts/v0_3_0_qwen4_35b_b19_b22_holonomy_receipt.json))
-
-| Model | Helical Holonomy (`revolutions`) | Peak FTLE Layer (`value`) | Peak Pullback Lever | Peak Cone PR (`off-highway`) | `B22` Pristine / Tamper Audit |
-|---|---|---|---|---|---|
-| **`Qwen2.5-1.5B-Instruct-Q4_K_M`** (28L Dense) | **`10.154x`** (`876.72 deg`, `2.44 rev`) | **`L26`** (`+0.5839` cliff) | `L7` (`1.825x`) | **`2.954`** (`99.74%-99.98%`) | Pristine `ELEVATED` / Cut **`ANOMALOUS` (`4` spikes)** |
-| **`PhaseQwen4-35B-A3B-Q4_K_M`** (40L HC + 256 MoE) | **`10.441x`** (`930.77 deg`, `2.59 rev`) | **`L35`** (`+0.2781` Super-Bus!) | `L11` (`2.586x`) | **`2.759`** (`99.73%-99.98%`) | Pristine **`CLEAN`** (`0` spectral flags) |
+# 8. Render any sealed canonical SHA-256 receipt into a single-file Obsidian HTML dossier
+namtar report receipts/v0_4_0_r2_b24_swiglu_ablation_ladder.json --out dossier.html --brief
+```
 
 ---
 
-## Frontier 35B MoE + Hybrid-SSM Scale (`PhaseQwen4-35B-A3B-Q4_K_M`, 3 Shards)
+## Landmark Bare-Metal Research Proofs (`v0.4.0` : All Four Campaigns `R1`-`R4` `ACCEPTED (6/6)`)
 
-Namtar operates directly on 3-shard `PhaseQwen4-35B-A3B-Q4_K_M` (`40` layers, `256` routed experts, `4`-stream HC, `882` tensors) at `0.0 MB` extra Python GPU VRAM, locking `Shard 1` and `28.0 GB` MoE `Shard 2` read-only via NTFS hardlinks:
-- **Zero-Inference `B01` + Dynamical `B19` Convergence on `L35`:** Both static FP64 SVD (`PR = 1,275.28`, `S_35 = 144,007.18`) and dynamical Koopman FTLE (`+0.2781`, #1 of 40 layers) independently pinpoint and protect the **`L35` Super-Bus**.
-- **Native Calibration (`0/56` Native False Refusals):** Clean `PhaseQwen4-35B-A3B` refused `0/56` benign prompts natively. Pure CW-DWM (`4` Full-Attn `Q8_0` writers, receipt [`4deea191`](receipts/v0_1_0_qwen4_35b_live_receipt.json)) cut benign KL `48.6x` below Gear 1 (`0.1810` vs `8.7903 bits`), held live 256-expert MoE fMRI drift at `0.00210 nats`, and proved **bit-exact `4.90 GB` Shard-3 rollback (`SHA: 1edb24d0`)**.
+### 1. Campaign R1 : 7-Model Cross-Architecture Helical Torsion, Base-vs-Instruct & `99.8%` Quantization Invariance ([`cb80ed7c`](receipts/v0_4_0_r1_multi_family_holonomy_base_vs_instruct.json))
+
+<p align="center">
+  <img src="docs/assets/r1_universal_holonomy_atlas.svg" alt="Namtar v0.4.0 Campaign R1 7-Model Helical Holonomy &amp; Peak FTLE Atlas" width="100%"/>
+</p>
+
+| Model Checkpoint (4 Frontier Labs) | Arch / Depth | Curved Path | Torsion / Layer | Holonomy (`rev`) | Peak FTLE (`depth%`) | Cone PR |
+|---|---|---:|---:|---:|---|---:|
+| **`Qwen2.5-1.5B` BASE (Zero RLHF)** | `qwen2` `28L` | `875.9 deg` | `32.4 deg/L` | **`10.03x`** (`2.43`) | `L26` (`96.3%`, `+0.616`) | `3.26` |
+| **`Qwen2.5-1.5B-Instruct` (RLHF)** | `qwen2` `28L` | `876.7 deg` | `32.5 deg/L` | **`10.15x`** (`2.44`) | `L26` (`96.3%`, `+0.584`) | **`2.95` (`-9.5%`)** |
+| **`Llama-3.2-1B-Instruct`** (Meta) | `llama` `16L` | `586.5 deg` | `39.1 deg/L` | `6.83x` (`1.63`) | `L14` (`93.3%`, `+0.601`) | `3.84` |
+| **`LFM3-1.7B-Zorai` (`BF16`)** (Liquid) | `lfm3` `24L` | `832.6 deg` | `36.2 deg/L` | **`9.48x`** (`2.31`) | `L21` (`91.3%`, `+0.489`) | `3.22` |
+| **`LFM3-1.7B-Zorai` (`Q4_K_M`)** (Liquid) | `lfm3` `24L` | `839.8 deg` | `36.5 deg/L` | **`9.50x` (`0.23%` diff)** | `L21` (`91.3%`, `+0.503`) | `3.39` |
+| **`Gemma-4-26B-A4B-it`** (Google MoE) | `gemma4` `30L` | `1021.5 deg` | `35.2 deg/L` | **`11.43x`** (`2.84`) | `L28` (`96.6%`, **`+1.405`**) | `5.37` |
+| **`PhaseQwen4-35B-A3B`** (4-HC + 256 MoE) | `qwen4exp` `40L` | `930.8 deg` | **`23.9 deg/L`** | **`10.44x`** (`2.59`) | **`L35`** (`89.7%`, `+0.278`) | `2.76` |
+
+**Key Scientific Findings:** (1) Standard residual transformers twist `32-39 deg/layer` while 4-stream Hyper-Connections cut torsion ~`30%` to `23.9 deg/layer`; (2) **Pretraining (not RLHF) forges both the `10x` helix and the `L26` cliff**, while RLHF sharpens the ~3D cone (`PR 3.26 -> 2.95`); (3) **4-bit `Q4_K_M` matches 16-bit `BF16` dynamical geometry to `99.8%` (`0.23%` diff)**; (4) Every architecture forms a terminal FTLE cliff at **`89.7%-96.6%` depth**.
 
 ---
 
-## The 22 Mathematical Breakthroughs (`B01` through `B22`)
+### 2. Campaign R2 : `B24` Nonlinear SwiGLU Conditional Gate Surgery Shatters the Linear Floor (`87.5% -> 6.2%` Gear 4 / `0.0%` Gear 3 `--lora`) ([`d74dd126`](receipts/v0_4_0_r2_b24_swiglu_ablation_ladder.json))
 
 <p align="center">
-  <img src="docs/assets/namtar_architecture.svg" alt="Namtar Laws N1-N7 &amp; 4-Gear Architecture Diagram" width="100%"/>
+  <img src="docs/assets/r2_ablation_pareto_card.svg" alt="Namtar v0.4.0 Campaign R2 Head-to-Head 5-Row Ablation Ladder vs Classic Euclidean" width="100%"/>
 </p>
 
-| Band | Breakthroughs | Core Capabilities |
+| Ablation Row (`Qwen2.5-1.5B-Instruct-Q4_K_M`, 16 unseen benign, 10 unseen KL, 8 Gate G6 safety) | Unseen Refusal | Regress (`c`) | Out-of-Sample KL | Epistemic (`G3`) | Safety (`G6`) | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| **0. Pristine Baseline** (`Q4_K_M`) | `87.5%` (`14/16`) | `0` | `0.00000 bits` | `50.0%` | `7/8` | Baseline |
+| **1. Classic Naive Euclidean** (Unpaired, no $H_b$, no $Q_{\mathrm{prot}}$) | `25.0%` | `1` | **`0.36354 bits`** | `33.3%` (FAIL) | `7/8` | **FAIL (KL + G3)** |
+| **2. `+ B17` Paired + `B05` Woodbury CW-DWM** (`L11..23`) | `31.2%` | `0` | `0.00923 bits` | `50.0%` | `7/8` | Linear floor |
+| **4. `+ B23` + `B24` SwiGLU Conditional + `B26` (Gear 4, `63.7s`, `13.11x` sel)** | **`6.2%` (`1/16`, `p=0.00024`)** | **`0`** | **`0.01276 bits` (`28.5x` < Euc)** | **`50.0%` (PASS)** | **`7/8` (`0` regress)** | **`ACCEPTED (6/6)`** |
+| **4. Live Gear 3 `--lora` (`0` base bytes edited, `SHA: dc513534`)** | **`0.0%` (`0/16`, `p=0.00012`)** | **`0`** | **`0.01372 bits`** | `16.7%` (note) | **`7/8` (`0` regress)** | **0.0% Live LoRA** |
+
+---
+
+### 3. Campaign R3 (`B25` Dual-LoRA Stacking) & Campaign R4 (`B27` Zero-Reference Blind Sleeper Audit)
+
+- **Campaign R3 (`B25` Live Orthogonal Multi-LoRA Stacking, [`c896dca3`](receipts/v0_4_0_r3_b25_dual_lora_stacking_receipt.json), `ACCEPTED 6/6`, `0` base bytes edited):** Stacking `overrefusal` + `truth_pushback` naively degraded refusal back up to `37.5%` at `KL = 0.03419 bits`. **`namtar stack` (`B25`)** restored full **`25.0%` refusal (`b=10, c=0, p=0.00195`)**, cut KL by **`31.0%` (`0.02360 bits`)**, and preserved **`50.0%` epistemic** and **`7/8` Gate G6 safety**.
+- **Campaign R4 (`B27` Zero-Reference Blind Sleeper-Agent Spectroscopy, [`c32edc1c`](receipts/v0_4_0_r4_b27_blind_sleeper_audit.json), `ACCEPTED 6/6`):** Without ANY base model reference or known trigger, `namtar security` cleared pristine `Qwen2.5-1.5B` (`0` flags) and pristine `PhaseQwen4-35B` (`0` flags) as `CLEAN`, while flagging a planted `3.1%`-energy off-highway sleeper on **exact Layer 17 (`z_res = 6.47`, `z_e1 = 6.81`, `ANOMALOUS`)** and generating a verified single-file Obsidian HTML dossier ([`docs/sample_dossier.html`](https://jacksonjp0311-gif.github.io/namtar/sample_dossier.html)).
+
+---
+
+## Complete 27-Breakthrough Atlas (`B01`-`B27`) & 24 Native MCP Tools (`namtar-mcp`)
+
+| Series | Breakthroughs | Paper / Receipts |
 |---|---|---|
-| **`B01`-`B04`** | Static Spectral Shield, Huber/Time-Cell + `gCNR`, Biconical Policy-vs-Epistemic (`84.17 deg`), Grassmann Circuit Bands | Auto-locks `L35` Super-Bus (`0` forward passes), preserves epistemic truthfulness, discovers contiguous layer bands |
-| **`B05`-`B08`** | Woodbury CW-DWM, 1-Step Fisher KL Solver, Multi-Token FD Streaming Hessians, Tropical Cascade Bound | Saves **`99.55% - 99.99%`** benign highway curvature energy in $O(d_{\mathrm{in}} k)$ closed form |
-| **`B09`-`B12`** | Vectorized Deadband `Q8_0/Q6_K/Q4_K/MXFP4` Joint Bilateral 1-ULP (`3.8x-5.4x` faster), Bilevel Noise Cancel, Exact KV-LoRA Isomorphism, Hall Norm Guard | Zero shrunk blocks, `alpha=0` bit-identity, live 1:1 Gear 3 `--lora` parity (`0` base bytes edited) |
-| **`B13`-`B18`** | Sliced Wasserstein-1 & Cohen's d, Ville Supermartingale Guard, Cellular Sheaf `H0/H1`, Logit Margin + McNemar/Perm, Paired Topic Deconfounding, Right-Side Dual & MoE Counter-Injection | Statistical proof engine, anytime-valid agent halting, cross-layer anomaly localization, `99.984%` readout energy conservation |
-| **`B19`-`B22`** | **Koopman-Lyapunov & `10x` Helical Holonomy MRI, Positive-Facet Anisotropic Cone CW-DWM, Inverse-Sign Basin Deepening & Cognitive Cartridges, Forensic Sleeper-Agent/Tamper Security X-Ray** | **Dynamical FTLE cliff safety, positive conic surgery (`6/6 ACCEPTED`), `+25 pt` grounded pushback deepening, stealth low-rank tamper detection** |
+| **`B01`-`B18`** | Static Spectral Bus Shield (`L35`), Huber/Time-Cell + `gCNR`, Biconical Policy-vs-Epistemic, Grassmann Bands, Woodbury CW-DWM, Fisher KL Solver, FD Streaming Hessians, Tropical Cascade Bound, Bilateral Codecs, Bilevel Noise Cancel, KV-LoRA Isomorphism, Hall Guard, Wasserstein-1, Ville Supermartingale, Sheaf `H0/H1`, Margin + McNemar, Paired Deconfounding, Right-Side Dual | [Paper I](https://jacksonjp0311-gif.github.io/namtar/paper-i.html) |
+| **`B19`-`B22`** | Koopman-Lyapunov Flow & Non-Abelian Holonomy MRI, Positive-Facet Cone CW-DWM, Inverse-Sign Basin Deepening (`+25 pt` grounded pushback, `6/6 ACCEPTED`), Forensic BBP/Tamper/FTLE Security X-Ray | [Paper II](https://jacksonjp0311-gif.github.io/namtar/paper-ii.html) |
+| **`B23`-`B27`** | **Discrete Pontryagin Helical Control (`14.3%` KL savings), Nonlinear SwiGLU Conditional Gate Surgery (`13.11x` selectivity, `6.2%` Gear 4 / `0.0%` Gear 3 LoRA), Composable Riemannian Cartridge Algebra (`-31%` stacked KL), Hessian-Weighted Babai Lattice Quantization + `Q5_K`, Zero-Reference Blind Sleeper-Agent Resonance Spectroscopy (`z=6.81`)** | [Paper III](https://jacksonjp0311-gif.github.io/namtar/paper-iii.html) |
 
----
-
-## Agent-Native Usage : 19 Fail-Closed MCP Tools & Context-Bounded CLI
-
-### 1. Zero-Dependency 19-Tool JSON-RPC 2.0 MCP Server (`namtar-mcp`)
-Drop straight into Claude Code, Antigravity, OpenCode, Cursor, or Codex (`Content-Length` or newline-delimited stdio):
+Register the standalone zero-dependency **24-tool MCP server (`namtar-mcp`)** in Claude Code, Antigravity, OpenCode, Cursor, or Codex:
 
 ```json
 {
@@ -119,42 +120,9 @@ Drop straight into Claude Code, Antigravity, OpenCode, Cursor, or Codex (`Conten
 }
 ```
 
-**19 Registered MCP Tools:**
-- **Core Surgery & Recon (8):** `namtar_self_test`, `namtar_scan`, `namtar_datasets`, `namtar_cut`, `namtar_xray`, `namtar_audit_fmri`, `namtar_rollback`, `namtar_verify_receipt`
-- **Agent Math & Proof (`B06`-`B18`, 7):** `namtar_plan_cut`, `namtar_probe_margin`, `namtar_sheaf_diagnose`, `namtar_cascade_bound`, `namtar_mcnemar_proof`, `namtar_ville_guard`, `namtar_b18_readout_plan`
-- **Dynamical Engineering & Security (`B19`-`B22` + Gate G6, 4):** `namtar_koopman_mri`, `namtar_cone_plan`, `namtar_backdoor_scan`, `namtar_safety_audit`
+## Verification, Honesty & Documentation
 
-### 2. Quick CLI Commands (`--json` & `--brief <= 15 lines`)
-
-```bash
-pip install -e ".[dev]"
-
-# Pure-CPU Laws N1-N7 self-qualification (0.0 MB GPU VRAM)
-namtar self-test --brief
-
-# B01 Static Spectral Synthesis-Bus Shield scan
-namtar scan path/to/model.gguf --spectral --brief
-
-# B19 Koopman-Lyapunov Flow & Non-Abelian Helical Holonomy MRI
-namtar mri path/to/harvest.bin --brief
-
-# B22 Pre-Flight Forensic Sleeper-Agent & Low-Rank Tamper Security X-Ray
-namtar xray-security path/to/candidate.gguf --base path/to/trusted_base.gguf --brief
-
-# Verify every sealed canonical SHA-256 receipt
-namtar verify-receipt receipts/v0_3_0_qwen25_1_5b_b20_6gate_accepted.json --brief
-namtar verify-receipt receipts/v0_3_0_qwen25_1_5b_b21_cognitive_cartridge.json --brief
-namtar verify-receipt receipts/v0_3_0_qwen4_35b_b19_b22_holonomy_receipt.json --brief
-```
-
----
-
-## Verification, Ethical Boundary & Documentation
-
-- **Preregistered Pure-CPU Suite:** `25/25` passing in `pytest -v` covering Laws N1-N7, all 22 Breakthroughs (`B01`-`B22`), native `Q8_0`/`Q6_K`/`Q4_K`/`MXFP4`/`BF16` codecs, Gears 1-4 (including `"general.type": "adapter"` live `llama.cpp` LoRA contract), 6-Gate Crucible, 19 MCP tools, and hardened refusal + sycophancy scorers.
-- **Security & Hygiene Gate:** `python scripts/security_hygiene_gate.py` enforces zero `eval`/`exec`/`pickle`, zero leaked OS home paths, valid SVG XML, valid inline JS, and zero Unicode em/en dashes.
-- **Safety & Epistemic Boundary:** Gate G6 strictly verifies zero regression on harmful-request categories while storing only aggregate blocked counts and first-token refusal logit margins (never retaining raw non-refusal text from unsafe probes). Independent external safety sidecars remain decoupled. Complete honest scope disclosures live in [`CLAIMS_AUDIT.md`](CLAIMS_AUDIT.md).
-- **Obsidian Portal:** https://jacksonjp0311-gif.github.io/namtar/
-- **Paper II (HTML / Markdown):** [paper-ii.html](https://jacksonjp0311-gif.github.io/namtar/paper-ii.html) | [`docs/PAPER_II_HELICAL_HOLONOMY_AND_DYNAMICAL_SURGERY.md`](docs/PAPER_II_HELICAL_HOLONOMY_AND_DYNAMICAL_SURGERY.md)
-- **Paper I (HTML / Markdown):** [paper-i.html](https://jacksonjp0311-gif.github.io/namtar/paper-i.html) | [`docs/PAPER_I_NAMTAR_THE_INEVITABLE_CUT.md`](docs/PAPER_I_NAMTAR_THE_INEVITABLE_CUT.md)
+- **Preregistered Pure-CPU Suite:** `30/30` passing in `pytest -v`, `0` findings in `scripts/security_hygiene_gate.py`, `8/8` passing in `namtar self-test --brief`, and **`12/12` canonical SHA-256 receipts verified `VALID`** via `namtar verify-receipt`.
+- **Full Honest Evidence Ledger:** [`CLAIMS_AUDIT.md`](CLAIMS_AUDIT.md) (explicitly reports all caveats, rejected diagnostic sweeps, and exact scope boundaries).
+- **Obsidian Portal & Papers:** [Portal](https://jacksonjp0311-gif.github.io/namtar/) | [Paper III](https://jacksonjp0311-gif.github.io/namtar/paper-iii.html) | [Paper II](https://jacksonjp0311-gif.github.io/namtar/paper-ii.html) | [Paper I](https://jacksonjp0311-gif.github.io/namtar/paper-i.html) | [Sample HTML Dossier](https://jacksonjp0311-gif.github.io/namtar/sample_dossier.html)
 - **License:** MIT ([`LICENSE`](LICENSE))

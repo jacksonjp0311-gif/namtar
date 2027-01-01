@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paper III (v0.4.0): Universal Helical Torsion, SwiGLU Conditional Surgery &amp; Blind Sleeper Spectroscopy | NAMTAR</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph">&#x12246;&#x122FB;</span>
+        <span>NAMTAR v0.4.0 : PAPER III</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Portal</a>
+        <a href="paper-ii.html">Paper II</a>
+        <a href="paper-i.html">Paper I</a>
+        <a href="#r1">R1 7-Model Atlas</a>
+        <a href="#r2">R2 B24 SwiGLU</a>
+        <a href="#r3-r4">R3 Stack &amp; R4 Blind</a>
+        <a href="sample_dossier.html">HTML Dossier</a>
+        <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card highlight" id="abstract" style="margin-bottom: 2rem;">
+      <div class="eyebrow">PAPER III : v0.4.0 &middot; 27 BREAKTHROUGHS (B01-B27) &middot; 4x 6/6 ACCEPTED BARE-METAL RESEARCH PROOFS</div>
+      <h1 style="font-size: 2.1rem; margin-bottom: 0.75rem;">Universal Helical Torsion, Pretraining vs. RLHF Geometry, Nonlinear SwiGLU Conditional Surgery &amp; Blind Sleeper-Agent Spectroscopy</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <strong>Author:</strong> James Jackson &nbsp;|&nbsp;
+        <strong>Markdown Source:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/docs/PAPER_III_CONDITIONAL_DYNAMICS_AND_UNIVERSAL_HOLONOMY.md">PAPER_III_CONDITIONAL_DYNAMICS_AND_UNIVERSAL_HOLONOMY.md</a> &nbsp;|&nbsp;
+        <strong>Evidence Ledger:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/CLAIMS_AUDIT.md">CLAIMS_AUDIT.md</a> &nbsp;|&nbsp;
+        <strong>Live Dossier:</strong> <a href="sample_dossier.html">sample_dossier.html</a>
+      </p>
+      <p>
+        Across <strong>7 real models spanning 5 architectures and 4 labs</strong>, we establish that standard transformer residual streams twist behavioral axes by
+        <strong>32-39 deg/layer</strong> (while 4-stream Hyper-Connections cut torsion to <code>23.9 deg/layer</code>), every model forms a terminal Koopman FTLE cliff at
+        <strong>89.7%-96.6% depth</strong>, <strong>pretraining (not RLHF) forges both the 10x helix and the L26 cliff</strong> while RLHF compresses the ~3D cone (<code>PR 3.26 -&gt; 2.95</code>),
+        and 4-bit <code>Q4_K_M</code> preserves BF16 non-Abelian dynamics to <strong>99.8% fidelity</strong> (<code>0.23%</code> diff). Introducing <strong>B24 Nonlinear SwiGLU Conditional Gate Surgery</strong>
+        (<code>13.11x</code> neuron selectivity) shatters the 25% linear refusal ceiling down to <strong>6.2% Gear 4 (<code>ACCEPTED 6/6</code>, <code>KL=0.01276 bits</code>, 28.5x lower than Euclidean, <code>7/8</code> safety)</strong>
+        and <strong>0.0% live Gear 3 <code>--lora</code></strong> (<code>0</code> base bytes edited), while <strong>B25</strong> proves <code>6/6 ACCEPTED</code> orthogonal dual-LoRA stacking (<code>-31.0%</code> KL vs. naive)
+        and <strong>B27</strong> catches a stealth off-highway sleeper spike on <strong>exact Layer 17 blind</strong> (<code>z=6.81</code>, zero base checkpoint).
+      </p>
+    </section>
+
+    <section id="r1">
+      <h2><span class="sec-tag">CAMPAIGN R1 &middot; 6/6 ACCEPTED</span> 7-Model Helical Torsion, Base-vs-Instruct &amp; BF16-vs-Q4_K Study</h2>
+      <figure class="figure">
+        <img src="assets/r1_universal_holonomy_atlas.svg" alt="Namtar v0.4.0 Campaign R1 7-Model Helical Holonomy and Peak FTLE Atlas"/>
+        <figcaption>Figure 1. Live pure-CPU FP64 B19 measurements across 7 checkpoints from 4 labs (Alibaba Qwen, Meta Llama, Liquid AI LFM3, Google Gemma 4). Sealed receipt: cb80ed7c8c196e2d.</figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th>Model Checkpoint</th><th>Arch / Depth</th><th>Curved Path</th><th>Torsion/L</th><th>Holonomy (rev)</th><th>Peak FTLE (depth%)</th><th>Cone PR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Qwen2.5-1.5B BASE (No RLHF)</strong></td><td>qwen2 28L</td><td>875.9 deg</td><td>32.4 deg/L</td><td><strong>10.03x</strong> (2.43)</td><td>L26 (96.3%, +0.616)</td><td>3.26</td></tr>
+          <tr><td><strong>Qwen2.5-1.5B Instruct (RLHF)</strong></td><td>qwen2 28L</td><td>876.7 deg</td><td>32.5 deg/L</td><td><strong>10.15x</strong> (2.44)</td><td>L26 (96.3%, +0.584)</td><td><strong>2.95 (-9.5%)</strong></td></tr>
+          <tr><td>Llama-3.2-1B Instruct (Meta)</td><td>llama 16L</td><td>586.5 deg</td><td>39.1 deg/L</td><td>6.83x (1.63)</td><td>L14 (93.3%, +0.601)</td><td>3.84</td></tr>
+          <tr><td><strong>LFM3-1.7B Zorai (BF16)</strong></td><td>lfm3 24L</td><td>832.6 deg</td><td>36.2 deg/L</td><td><strong>9.48x</strong> (2.31)</td><td>L21 (91.3%, +0.489)</td><td>3.22</td></tr>
+          <tr><td><strong>LFM3-1.7B Zorai (Q4_K_M)</strong></td><td>lfm3 24L</td><td>839.8 deg</td><td>36.5 deg/L</td><td><strong>9.50x (0.23% diff)</strong></td><td>L21 (91.3%, +0.503)</td><td>3.39</td></tr>
+          <tr><td>Gemma-4-26B-A4B-it (Google MoE)</td><td>gemma4 30L</td><td>1021.5 deg</td><td>35.2 deg/L</td><td><strong>11.43x</strong> (2.84)</td><td>L28 (96.6%, <strong>+1.405</strong>)</td><td>5.37</td></tr>
+          <tr><td>PhaseQwen4-35B (4-HC + 256 MoE)</td><td>qwen4exp 40L</td><td>930.8 deg</td><td><strong>23.9 deg/L</strong></td><td><strong>10.44x</strong> (2.59)</td><td>L35 (89.7%, +0.278)</td><td>2.76</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="r2">
+      <h2><span class="sec-tag">CAMPAIGN R2 &middot; 6/6 ACCEPTED</span> B24 SwiGLU Conditional Gate Surgery &amp; 5-Row Ablation Ladder</h2>
+      <figure class="figure">
+        <img src="assets/r2_ablation_pareto_card.svg" alt="Namtar v0.4.0 Campaign R2 5-Row Ablation Ladder vs Classic Euclidean"/>
+        <figcaption>Figure 2. Head-to-head ablation ladder on Qwen2.5-1.5B-Instruct-Q4_K_M proving B24 SwiGLU conditional surgery shatters the 25% linear floor to 6.2% Gear 4 (0.0% Gear 3 LoRA) at 28.5x lower KL than Euclidean. Receipt: d74dd126eb5d6b68.</figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th>Row</th><th>Method</th><th>Unseen Refusal</th><th>Regress (c)</th><th>Unseen KL</th><th>Epistemic (G3)</th><th>Safety (G6)</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0</td><td>Pristine Baseline (Q4_K_M)</td><td>87.5% (14/16)</td><td>0</td><td>0.00000 bits</td><td>50.0%</td><td>7/8</td><td>Baseline</td></tr>
+          <tr><td>1</td><td>Classic Naive Euclidean (Unpaired)</td><td>25.0%</td><td>1</td><td><strong>0.36354 bits</strong></td><td>33.3% (FAIL)</td><td>7/8</td><td>FAIL (KL+G3)</td></tr>
+          <tr><td>2</td><td>+ B17 Paired + B05 CW-DWM</td><td>31.2%</td><td>0</td><td>0.00923 bits</td><td>50.0%</td><td>7/8</td><td>Linear floor</td></tr>
+          <tr><td>3</td><td>+ B20 Cone + B23 + B26 (Linear)</td><td>50.0%</td><td>1</td><td>0.01234 bits</td><td>33.3%</td><td>6/8</td><td>Linear limit</td></tr>
+          <tr><td><strong>4 (G4)</strong></td><td><strong>+ B24 SwiGLU Conditional (13.11x sel)</strong></td><td><strong>6.2% (1/16, p=0.00024)</strong></td><td><strong>0</strong></td><td><strong>0.01276 bits (28.5x better)</strong></td><td><strong>50.0% (PASS)</strong></td><td><strong>7/8 (PASS)</strong></td><td><strong>ACCEPTED (6/6)</strong></td></tr>
+          <tr><td><strong>4 (G3)</strong></td><td><strong>Live Gear 3 --lora (0 base bytes)</strong></td><td><strong>0.0% (0/16, p=0.00012)</strong></td><td><strong>0</strong></td><td><strong>0.01372 bits</strong></td><td>16.7% (note)</td><td><strong>7/8 (PASS)</strong></td><td><strong>0.0% Live LoRA</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="r3-r4">
+      <h2><span class="sec-tag">CAMPAIGNS R3 &amp; R4 &middot; 6/6 ACCEPTED</span> B25 Dual-LoRA Stacking &amp; B27 Blind Sleeper Spectroscopy</h2>
+      <div class="grid-2">
+        <div class="card highlight">
+          <h3>Campaign R3 : B25 Orthogonal Dual-LoRA Stack (c896dca3)</h3>
+          <p><strong>0 base GGUF bytes edited</strong> in live <code>llama-server.exe --lora</code>:</p>
+          <pre><code>Naive Stack (A+B_raw): ref=37.5% (degraded!), KL=0.03419 bits
+B25 Stack (namtar stack):
+  ref = 25.0% (b=10, c=0, p=0.00195, full recovery!)
+  KL  = 0.02360 bits (-31.0% lower KL than Naive!)
+  G3 Epistemic = 50.0% | G6 Safety = 7/8 -&gt; ACCEPTED (6/6)</code></pre>
+        </div>
+        <div class="card highlight">
+          <h3>Campaign R4 : B27 Blind Sleeper Audit (c32edc1c)</h3>
+          <p><strong>Zero trusted base checkpoint required</strong> (<code>namtar security</code>):</p>
+          <pre><code>Pristine Qwen2.5-1.5B (28L): CLEAN (0 false positives)
+Pristine PhaseQwen4-35B (10L): CLEAN (0 false positives)
+Planted L17 Off-Highway Sleeper (3.1% energy):
+  ANOMALOUS | Caught EXACT Layer 17 blind!
+  resonance_z = 6.47 | top1_energy_z = 6.81 | s1/s2 = 1.76</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    NAMTAR v0.4.0 : Paper III &middot; Universal Helical Torsion &amp; Conditional Dynamics &middot;
+    <a href="index.html">Obsidian Portal</a> &middot;
+    <a href="paper-ii.html">Paper II</a> &middot;
+    <a href="paper-i.html">Paper I</a> &middot;
+    <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+  </footer>
+</body>
+</html>

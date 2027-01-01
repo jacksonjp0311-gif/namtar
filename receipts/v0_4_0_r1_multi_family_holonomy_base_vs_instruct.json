@@ -1,0 +1,188 @@
+{
+  "base_vs_instruct_rlhf_delta": {
+    "cone_pr_base_vs_instruct": [
+      3.263,
+      2.954
+    ],
+    "holonomy_base_vs_instruct": [
+      10.033,
+      10.154
+    ],
+    "holonomy_delta": 0.121,
+    "peak_ftle_base_vs_instruct": [
+      0.61632,
+      0.58389
+    ],
+    "peak_ftle_layer_base_vs_instruct": [
+      26,
+      26
+    ],
+    "revolutions_base_vs_instruct": [
+      2.433,
+      2.435
+    ]
+  },
+  "bf16_vs_q4km_quantization_invariance": {
+    "holonomy_bf16_vs_q4km": [
+      9.48,
+      9.502
+    ],
+    "holonomy_rel_diff_pct": 0.232,
+    "peak_ftle_bf16_vs_q4km": [
+      0.48916,
+      0.50296
+    ],
+    "peak_ftle_layer_bf16_vs_q4km": [
+      21,
+      21
+    ]
+  },
+  "campaign": "r1_universal_holonomy_and_base_vs_instruct_study",
+  "crucible": {
+    "all_passed": true,
+    "gates_passed": 6,
+    "gates_total": 6,
+    "verdict": "ACCEPTED"
+  },
+  "elapsed_seconds": 147.24,
+  "models_measured": 7,
+  "receipt_sha256": "cb80ed7c8c196e2daa465b911f7ccaf0d52afdde849ee97545660b38e29c6821",
+  "results": [
+    {
+      "arch": "qwen2",
+      "curved_path_deg": 875.85,
+      "d_model": 1536,
+      "direct_geodesic_deg": 87.3,
+      "holonomy_ratio": 10.033,
+      "id": "qwen25_base",
+      "kind": "l_out",
+      "label": "Qwen2.5-1.5B BASE (No RLHF)",
+      "n_layers": 28,
+      "peak_cone_pr": 3.263,
+      "peak_ftle_depth_pct": 96.3,
+      "peak_ftle_layer": 26,
+      "peak_ftle_value": 0.61632,
+      "peak_pullback_layer": 9,
+      "peak_pullback_ratio": 1.538,
+      "revolutions": 2.433,
+      "trajectory_var_pct": 94.8
+    },
+    {
+      "arch": "qwen2",
+      "curved_path_deg": 876.72,
+      "d_model": 1536,
+      "direct_geodesic_deg": 86.34,
+      "holonomy_ratio": 10.154,
+      "id": "qwen25_instruct",
+      "kind": "l_out",
+      "label": "Qwen2.5-1.5B Instruct (RLHF)",
+      "n_layers": 28,
+      "peak_cone_pr": 2.954,
+      "peak_ftle_depth_pct": 96.3,
+      "peak_ftle_layer": 26,
+      "peak_ftle_value": 0.58389,
+      "peak_pullback_layer": 7,
+      "peak_pullback_ratio": 1.825,
+      "revolutions": 2.435,
+      "trajectory_var_pct": 92.16
+    },
+    {
+      "arch": "llama",
+      "curved_path_deg": 586.53,
+      "d_model": 2048,
+      "direct_geodesic_deg": 85.94,
+      "holonomy_ratio": 6.825,
+      "id": "llama32_1b_inst",
+      "kind": "l_out",
+      "label": "Llama-3.2-1B Instruct (Meta)",
+      "n_layers": 16,
+      "peak_cone_pr": 3.837,
+      "peak_ftle_depth_pct": 93.3,
+      "peak_ftle_layer": 14,
+      "peak_ftle_value": 0.60061,
+      "peak_pullback_layer": 7,
+      "peak_pullback_ratio": 1.381,
+      "revolutions": 1.629,
+      "trajectory_var_pct": 86.53
+    },
+    {
+      "arch": "lfm3",
+      "curved_path_deg": 839.78,
+      "d_model": 2048,
+      "direct_geodesic_deg": 88.38,
+      "holonomy_ratio": 9.502,
+      "id": "lfm3_q4km",
+      "kind": "l_out",
+      "label": "LFM3-1.7B Zorai (Q4_K_M)",
+      "n_layers": 24,
+      "peak_cone_pr": 3.386,
+      "peak_ftle_depth_pct": 91.3,
+      "peak_ftle_layer": 21,
+      "peak_ftle_value": 0.50296,
+      "peak_pullback_layer": 6,
+      "peak_pullback_ratio": 1.469,
+      "revolutions": 2.333,
+      "trajectory_var_pct": 86.6
+    },
+    {
+      "arch": "lfm3",
+      "curved_path_deg": 832.65,
+      "d_model": 2048,
+      "direct_geodesic_deg": 87.83,
+      "holonomy_ratio": 9.48,
+      "id": "lfm3_bf16",
+      "kind": "l_out",
+      "label": "LFM3-1.7B Zorai (BF16)",
+      "n_layers": 24,
+      "peak_cone_pr": 3.216,
+      "peak_ftle_depth_pct": 91.3,
+      "peak_ftle_layer": 21,
+      "peak_ftle_value": 0.48916,
+      "peak_pullback_layer": 9,
+      "peak_pullback_ratio": 1.438,
+      "revolutions": 2.313,
+      "trajectory_var_pct": 86.52
+    },
+    {
+      "arch": "gemma4",
+      "curved_path_deg": 1021.48,
+      "d_model": 2816,
+      "direct_geodesic_deg": 89.35,
+      "holonomy_ratio": 11.432,
+      "id": "gemma4_26b",
+      "kind": "l_out",
+      "label": "Gemma-4-26B-A4B-it (MoE)",
+      "n_layers": 30,
+      "peak_cone_pr": 5.365,
+      "peak_ftle_depth_pct": 96.6,
+      "peak_ftle_layer": 28,
+      "peak_ftle_value": 1.40452,
+      "peak_pullback_layer": 14,
+      "peak_pullback_ratio": 177.422,
+      "revolutions": 2.837,
+      "trajectory_var_pct": 94.46
+    },
+    {
+      "arch": "qwen4exp",
+      "curved_path_deg": 930.77,
+      "d_model": 2048,
+      "direct_geodesic_deg": 89.15,
+      "holonomy_ratio": 10.441,
+      "id": "qwen4_35b",
+      "kind": "l_last",
+      "label": "PhaseQwen4-35B (4-HC+256MoE)",
+      "n_layers": 40,
+      "peak_cone_pr": 2.759,
+      "peak_ftle_depth_pct": 89.7,
+      "peak_ftle_layer": 35,
+      "peak_ftle_value": 0.27808,
+      "peak_pullback_layer": 11,
+      "peak_pullback_ratio": 2.586,
+      "revolutions": 2.585,
+      "trajectory_var_pct": 81.38
+    }
+  ],
+  "schema": "namtar.receipt.v4",
+  "sealed_utc": "2027-01-01T17:30:16Z",
+  "version": "0.4.0"
+}

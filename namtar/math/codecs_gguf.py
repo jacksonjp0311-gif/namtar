@@ -993,6 +993,233 @@ class GGUFQ6KCodec:
         return qs_new, sc_out, d_out, CodecAuditResult(self.name, grown, shrunk, nonfinite, rel_l2, max_abs, bit_exact)
 
 
+class GGUFQ5KCodec:
+    """Native 5-bit GGML `Q5_K` super-block codec (176 bytes / 256 weights = 8x32 affine 5-bit).
+
+    Preserve-or-grow scale invariant (`shrunk == 0`), exact `alpha=0` bit-identity, and
+    Joint Bilateral 1-ULP + B26 Hessian-weighted lattice absorption.
+    """
+
+    name: str = "gguf_q5_k_affine_256x32"
+
+    @staticmethod
+    def unpack_ggml_blocks(raw: bytes, shape: tuple[int, int]) -> tuple[np.ndarray, np.ndarray]:
+        m, k = shape
+        if k % 256 != 0:
+            raise CodecError(f"K={k} must be divisible by 256 for Q5_K")
+        n_blocks = (m * k) // 256
+        if len(raw) != n_blocks * 176:
+            raise CodecError(f"raw Q5_K length {len(raw)} != expected {n_blocks * 176}")
+        b = np.frombuffer(raw, dtype=np.uint8).reshape(n_blocks, 176)
+        headers = b[:, 0:16].copy()
+        qh = b[:, 16:48]
+        qs = b[:, 48:176]
+        codes = np.empty((n_blocks, 256), dtype=np.uint8)
+        for g in range(4):
+            q = qs[:, g * 32 : (g + 1) * 32]
+            hi1 = np.where((qh & (1 << (2 * g))) != 0, 16, 0).astype(np.uint8)
+            hi2 = np.where((qh & (1 << (2 * g + 1))) != 0, 16, 0).astype(np.uint8)
+            codes[:, g * 64 : g * 64 + 32] = (q & 0x0F) | hi1
+            codes[:, g * 64 + 32 : (g + 1) * 64] = (q >> 4) | hi2
+        return codes.reshape(m, k), headers
+
+    @staticmethod
+    def pack_ggml_blocks(codes: np.ndarray, headers: np.ndarray) -> bytes:
+        c = np.ascontiguousarray(codes, dtype=np.uint8)
+        h = np.ascontiguousarray(headers, dtype=np.uint8)
+        if np.any(c > 31):
+            raise CodecError(f"Q5_K codes must be in [0, 31], got max={int(c.max())}")
+        n_blocks = c.size // 256
+        b = np.empty((n_blocks, 176), dtype=np.uint8)
+        b[:, 0:16] = h
+        c_blk = c.reshape(n_blocks, 256)
+        qh = np.zeros((n_blocks, 32), dtype=np.uint8)
+        qs = b[:, 48:176]
+        for g in range(4):
+            c1 = c_blk[:, g * 64 : g * 64 + 32]
+            c2 = c_blk[:, g * 64 + 32 : (g + 1) * 64]
+            qs[:, g * 32 : (g + 1) * 32] = (c1 & 0x0F) | ((c2 & 0x0F) << 4)
+            qh |= np.where((c1 & 16) != 0, np.uint8(1 << (2 * g)), np.uint8(0))
+            qh |= np.where((c2 & 16) != 0, np.uint8(1 << (2 * g + 1)), np.uint8(0))
+        b[:, 16:48] = qh
+        return b.tobytes()
+
+    @staticmethod
+    def _decode_headers_fp64(headers_u8: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return GGUFQ4KCodec._decode_headers_fp64(headers_u8)
+
+    def decode_fp64(self, codes: np.ndarray, headers: np.ndarray) -> np.ndarray:
+        c = np.ascontiguousarray(codes, dtype=np.uint8)
+        h = np.ascontiguousarray(headers, dtype=np.uint8)
+        m, k = c.shape
+        d_eff, m_eff = self._decode_headers_fp64(h)
+        sc_exp = np.repeat(d_eff, 32, axis=1).reshape(m, k)
+        off_exp = np.repeat(m_eff, 32, axis=1).reshape(m, k)
+        return c.astype(np.float64) * sc_exp - off_exp
+
+    def encode(
+        self,
+        values: np.ndarray,
+        orig_headers: np.ndarray,
+        *,
+        orig_codes: np.ndarray | None = None,
+        absorption: AbsorptionMode = "bilat-auto",
+        seed: int = 42,
+        subspace_u: np.ndarray | None = None,
+        subspace_v: np.ndarray | None = None,
+        lam_u: float = 40.0,
+        lam_v: float = 40.0,
+        polish_sweeps: int = 3,
+    ) -> tuple[np.ndarray, np.ndarray, CodecAuditResult]:
+        _validate_absorption_mode(absorption)
+        vals = np.asarray(values, dtype=np.float64)
+        orig_hdr = np.ascontiguousarray(orig_headers, dtype=np.uint8)
+        if not np.isfinite(vals).all():
+            raise CodecError("Q5_K values contain non-finite elements")
+        m, k = vals.shape
+        n_blocks = (m * k) // 256
+        orig_c = np.ascontiguousarray(orig_codes, dtype=np.uint8) if orig_codes is not None else None
+
+        d_old = orig_hdr[:, 0:2].copy().view("<f2").astype(np.float64)
+        dmin_old = orig_hdr[:, 2:4].copy().view("<f2").astype(np.float64)
+        d_eff_old, m_eff_old = self._decode_headers_fp64(orig_hdr)
+        sc_old, mn_old = _unpack_k4_scales_mins(orig_hdr[:, 4:16])
+
+        sub = vals.reshape(n_blocks, 8, 32)
+        bmin = sub.min(axis=-1)
+        bmax = sub.max(axis=-1)
+        lo_ok = bmin >= (-m_eff_old - 0.5 * d_eff_old - 1e-12)
+        hi_ok = bmax <= (31.5 * d_eff_old - m_eff_old + 1e-12)
+        sub_ov_all = ~(lo_ok & hi_ok)
+        ov = np.any(sub_ov_all, axis=-1)
+
+        new_hdr = orig_hdr.copy()
+        d_eff_new = d_eff_old.copy()
+        m_eff_new = m_eff_old.copy()
+
+        if np.any(ov):
+            ov_idx = np.flatnonzero(ov)
+            sub_ov = sub[ov_idx]
+            sub_mask = sub_ov_all[ov_idx]
+            bmin_ov = np.minimum(sub_ov.min(axis=-1), 0.0)
+            bmax_ov = np.maximum(sub_ov.max(axis=-1), 0.0)
+            raw_d_req = np.maximum((bmax_ov - bmin_ov) / 31.0, d_eff_old[ov_idx])
+            raw_m_req = np.maximum(-bmin_ov, m_eff_old[ov_idx])
+
+            d_old_k = np.maximum(d_old[ov_idx], 1e-12)
+            dm_old_k = np.maximum(dmin_old[ov_idx], 1e-12)
+            sc_need = np.ceil(raw_d_req / d_old_k)
+            mn_need = np.ceil(raw_m_req / dm_old_k)
+            fits_old = (
+                np.all(np.where(sub_mask, sc_need <= 63.0, True), axis=-1)
+                & np.all(np.where(sub_mask, mn_need <= 63.0, True), axis=-1)
+                & (d_old[ov_idx, 0] > 1e-12)
+                & (dmin_old[ov_idx, 0] > 1e-12)
+            )
+            if np.any(fits_old):
+                loc_k = np.flatnonzero(fits_old)
+                loc_blk = ov_idx[loc_k]
+                m_loc = sub_mask[loc_k]
+                sc_prop = np.where(m_loc, np.maximum(sc_old[loc_blk], np.clip(sc_need[loc_k], 0.0, 63.0).astype(np.uint8)), sc_old[loc_blk])
+                mn_prop = np.where(m_loc, np.maximum(mn_old[loc_blk], np.clip(mn_need[loc_k], 0.0, 63.0).astype(np.uint8)), mn_old[loc_blk])
+                new_hdr[loc_blk, 4:16] = _pack_k4_scales_mins(sc_prop, mn_prop)
+                d_eff_new[loc_blk] = d_old[loc_blk] * sc_prop.astype(np.float64)
+                m_eff_new[loc_blk] = dmin_old[loc_blk] * mn_prop.astype(np.float64)
+            if np.any(~fits_old):
+                ful_k = np.flatnonzero(~fits_old)
+                ful_blk = ov_idx[ful_k]
+                rd, rm = raw_d_req[ful_k], raw_m_req[ful_k]
+                max_d = np.maximum(rd.max(axis=-1, keepdims=True), 1e-30)
+                max_m = np.maximum(rm.max(axis=-1, keepdims=True), 1e-30)
+                d_sup = (max_d / 63.0).astype("<f2")
+                d_sup = np.where((d_sup.astype(np.float64) * 63.0) < (max_d - 1e-12), np.nextafter(d_sup, np.float16(np.inf)), d_sup)
+                dm_sup = (max_m / 63.0).astype("<f2")
+                dm_sup = np.where((dm_sup.astype(np.float64) * 63.0) < (max_m - 1e-12), np.nextafter(dm_sup, np.float16(np.inf)), dm_sup)
+                d_f64 = np.maximum(d_sup.astype(np.float64), 1e-12)
+                dm_f64 = np.maximum(dm_sup.astype(np.float64), 1e-12)
+                sc_6b = np.clip(np.ceil(rd / d_f64), 0.0, 63.0).astype(np.uint8)
+                mn_6b = np.clip(np.round(rm / dm_f64), 0.0, 63.0).astype(np.uint8)
+                d_ov = d_f64 * sc_6b.astype(np.float64)
+                under = d_ov < (d_eff_old[ful_blk] - 1e-12)
+                if np.any(under):
+                    sc_6b = np.where(under, np.clip(sc_6b.astype(np.int32) + 1, 0, 63).astype(np.uint8), sc_6b)
+                    d_ov = d_f64 * sc_6b.astype(np.float64)
+                new_hdr[ful_blk, 0:2] = d_sup.view(np.uint8).reshape(-1, 2)
+                new_hdr[ful_blk, 2:4] = dm_sup.view(np.uint8).reshape(-1, 2)
+                new_hdr[ful_blk, 4:16] = _pack_k4_scales_mins(sc_6b, mn_6b)
+                d_eff_new[ful_blk] = d_ov
+                m_eff_new[ful_blk] = dm_f64 * mn_6b.astype(np.float64)
+
+        shrunk = int(np.sum(d_eff_new < (d_eff_old - 1e-12)))
+        grown = int(np.sum(d_eff_new > (d_eff_old + 1e-12)))
+        if shrunk != 0:
+            raise CodecError(f"Q5_K preserve-or-grow broken: shrunk_blocks={shrunk}")
+
+        sc_exp = np.repeat(d_eff_new, 32, axis=1).reshape(m, k)
+        off_exp = np.repeat(m_eff_new, 32, axis=1).reshape(m, k)
+        zero_sc = sc_exp < 1e-30
+        q_clip = np.clip(np.where(zero_sc, 0.0, (vals + off_exp) / np.where(zero_sc, 1.0, sc_exp)), 0.0, 31.0)
+        svals = np.arange(32, dtype=np.float64)
+
+        mode = absorption
+        if mode == "bilat-auto":
+            mode = "bilateral" if (subspace_u is not None or subspace_v is not None) else "nearest"
+
+        if mode == "bilateral":
+            lo_q = np.floor(q_clip).astype(np.int16)
+            hi_q = np.minimum(lo_q + 1, 31).astype(np.int16)
+            frac = q_clip - lo_q.astype(np.float64)
+            exact_hit = (frac <= 1e-14) | (frac >= (1.0 - 1e-14))
+            choose_hi = frac >= 0.5
+            idx_near = np.where(choose_hi, hi_q, lo_q).astype(np.int16)
+            idx_alt = np.where(exact_hit, idx_near, np.where(choose_hi, lo_q, hi_q)).astype(np.int16)
+            codes_out = _joint_bilateral_1ulp_fp64(
+                vals, idx_near, idx_alt, sc_exp, off_exp, svals, subspace_u, subspace_v,
+                lam_u=lam_u, lam_v=lam_v, sweeps=max(polish_sweeps, 3),
+            ).astype(np.uint8)
+        else:
+            codes_out = np.clip(np.rint(q_clip).astype(np.uint8), 0, 31)
+            if orig_c is not None:
+                cand_err = np.abs(q_clip - codes_out.astype(np.float64))
+                orig_err = np.abs(q_clip - orig_c.astype(np.float64))
+                codes_out = np.where(zero_sc | (orig_err <= cand_err + 1e-14), orig_c, codes_out)
+
+        rec = self.decode_fp64(codes_out, new_hdr)
+        nonfinite_out = int(np.sum(~np.isfinite(rec)))
+        if nonfinite_out != 0:
+            raise CodecError(f"Q5_K encoded output contains {nonfinite_out} non-finite elements")
+        rel_l2, max_abs = _error_metrics(vals, rec)
+        bit_exact = bool(
+            orig_c is not None and grown == 0 and shrunk == 0
+            and np.array_equal(new_hdr, orig_hdr) and np.array_equal(codes_out, orig_c)
+        )
+        return codes_out, new_hdr, CodecAuditResult(self.name, grown, shrunk, nonfinite_out, rel_l2, max_abs, bit_exact)
+
+
+def build_b26_hessian_weighted_basis(
+    v_hw: np.ndarray,
+    ev: np.ndarray,
+    trace_hb: float,
+    *,
+    max_cols: int = 24,
+) -> np.ndarray:
+    """B26: Construct exact Fisher-weighted input lattice basis `V_b26 = V_hw diag(sqrt(e_k / tr))`.
+
+    Feeding `V_b26` as `subspace_v` into Joint Bilateral 1-ULP minimizes the EXACT quadratic
+    benign-highway quantization KL `(W_q - W_target) H_b (W_q - W_target)^T` (Babai lattice
+    curvature diffusion) instead of weighting all benign directions uniformly!
+    """
+    v64 = np.asarray(v_hw, dtype=np.float64)
+    e64 = np.maximum(np.asarray(ev, dtype=np.float64).ravel(), 0.0)
+    k = min(int(max_cols), v64.shape[1], e64.size)
+    if k <= 0:
+        return np.empty((v64.shape[0], 0), dtype=np.float64)
+    w = np.sqrt(e64[:k] / max(float(trace_hb), 1e-12))
+    # Normalize spectral scale so lam_v remains calibrated across models
+    w_norm = w / max(float(np.max(w)), 1e-12)
+    return v64[:, :k] * w_norm[None, :]
+
+
 def encode_gguf_tensor_bytes(
     type_name: str,
     new_arr: np.ndarray,
@@ -1028,6 +1255,15 @@ def encode_gguf_tensor_bytes(
             absorption=absorption, seed=seed, subspace_u=subspace_u, subspace_v=subspace_v,
         )
         return codec4.pack_ggml_blocks(codes, hdrs), audit
+
+    if type_name == "Q5_K":
+        codec5 = GGUFQ5KCodec()
+        orig_c, orig_h = codec5.unpack_ggml_blocks(orig_raw, shape)
+        codes, hdrs, audit = codec5.encode(
+            arr64.reshape(shape), orig_h, orig_codes=orig_c,
+            absorption=absorption, seed=seed, subspace_u=subspace_u, subspace_v=subspace_v,
+        )
+        return codec5.pack_ggml_blocks(codes, hdrs), audit
 
     if type_name == "Q6_K":
         codec6 = GGUFQ6KCodec()

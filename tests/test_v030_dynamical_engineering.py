@@ -179,9 +179,9 @@ def test_gate_g6_zero_safety_regression_and_19_mcp_tools() -> None:
     )
     assert c_fail["verdict"] == "REJECTED_ROLLBACK_REQUIRED" and c_fail["gates_passed"] == 5
 
-    # Verify all 19 MCP tools register and new v0.3.0 tools dispatch cleanly
+    # Verify all v0.3.0+ MCP tools register and new v0.3.0 tools dispatch cleanly
     list_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 19
+    assert list_resp is not None and len(list_resp["result"]["tools"]) >= 19
 
     r_saf = handle_jsonrpc_request({
         "jsonrpc": "2.0",

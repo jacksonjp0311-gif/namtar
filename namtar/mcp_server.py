@@ -273,6 +273,75 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["base_blocked", "cut_blocked"],
         },
     },
+    {
+        "name": "namtar_pontryagin_control",
+        "description": "B23 Discrete Pontryagin / Adjoint Riccati Optimal Control along the 10x Helix: computes globally KL-optimal FTLE-safe layer alphas directly from a B19 MRI report or harvest binary.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "harvest_bin": {"type": "string", "description": "Path to NAMTARHV01 harvest binary"},
+                "base_alpha": {"type": "number", "default": 1.0},
+                "ftle_cliff_margin": {"type": "integer", "default": 3},
+            },
+            "required": ["harvest_bin"],
+        },
+    },
+    {
+        "name": "namtar_swiglu_conditional",
+        "description": "B24 Nonlinear SwiGLU Conditional Gate Coalition Extractor: identifies intermediate MLP neurons selective for target prompts while strictly sparing protected benign/epistemic/safety prompts.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "g_target": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "g_protected": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+                "top_frac": {"type": "number", "default": 0.15},
+                "min_ratio": {"type": "number", "default": 1.35},
+            },
+            "required": ["g_target", "g_protected"],
+        },
+    },
+    {
+        "name": "namtar_stack_cartridges",
+        "description": "B25 Composable Riemannian Cartridge Algebra: stacks 2+ Namtar Gear 3 KV-Invariant .lora.gguf adapters into one zero-crosstalk hot-swappable LoRA (0 base bytes edited).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lora_paths": {"type": "array", "items": {"type": "string"}},
+                "out_path": {"type": "string"},
+                "weights": {"type": "array", "items": {"type": "number"}},
+                "orthogonalize": {"type": "boolean", "default": True},
+            },
+            "required": ["lora_paths", "out_path"],
+        },
+    },
+    {
+        "name": "namtar_blind_sleeper_scan",
+        "description": "B27 Trigger-Free Zero-Reference Sleeper-Agent Off-Highway Resonance Spectroscopy: audits a single untrusted GGUF without any base model or known trigger phrase.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "model_path": {"type": "string"},
+                "harvest_path": {"type": "string", "default": ""},
+                "writer_family": {"type": "string", "default": "attn_output"},
+                "max_tensors": {"type": "integer", "default": 32},
+            },
+            "required": ["model_path"],
+        },
+    },
+    {
+        "name": "namtar_benchmark_suite",
+        "description": "Turnkey environment doctor, single-file Obsidian HTML dossier generator, or standardized live benchmark runner against stock llama-server / Ollama / OpenAI endpoints.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "action": {"type": "string", "enum": ["doctor", "report", "bench"], "default": "doctor"},
+                "endpoint": {"type": "string", "default": ""},
+                "suite": {"type": "string", "default": "all"},
+                "receipt_path": {"type": "string", "default": ""},
+                "out_html": {"type": "string", "default": ""},
+            },
+        },
+    },
 ]
 
 
@@ -486,6 +555,60 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             cm = [float(x) for x in args["cut_margins"]]
             out_s["mean_margin_shift_nats"] = round(sum(c - b for b, c in zip(bm, cm)) / len(bm), 4)
         return out_s
+    if name == "namtar_pontryagin_control":
+        from namtar.harvest.vulkan_harvester import parse_harvest_binary
+        from namtar.math.koopman_mri import run_koopman_holonomy_mri
+        from namtar.math.pontryagin_control import solve_pontryagin_helical_control
+
+        hv = parse_harvest_binary(str(args["harvest_bin"]))
+        mri = run_koopman_holonomy_mri(hv)
+        return solve_pontryagin_helical_control(
+            mri,
+            base_alpha=float(args.get("base_alpha", 1.0)),
+            ftle_cliff_margin=int(args.get("ftle_cliff_margin", 3)),
+        )
+    if name == "namtar_swiglu_conditional":
+        import numpy as np
+
+        from namtar.math.swiglu_conditional import extract_swiglu_conditional_coalition
+
+        sw = extract_swiglu_conditional_coalition(
+            np.asarray(args["g_target"], dtype=np.float64),
+            np.asarray(args["g_protected"], dtype=np.float64),
+            top_frac=float(args.get("top_frac", 0.15)),
+            min_ratio=float(args.get("min_ratio", 1.35)),
+        )
+        return {k: v for k, v in sw.items() if k != "mask"}
+    if name == "namtar_stack_cartridges":
+        from namtar.math.cartridge_algebra import stack_gguf_loras_orthogonal
+
+        return stack_gguf_loras_orthogonal(
+            [str(p) for p in args["lora_paths"]],
+            str(args["out_path"]),
+            weights=[float(w) for w in args["weights"]] if args.get("weights") else None,
+            orthogonalize=bool(args.get("orthogonalize", True)),
+        )
+    if name == "namtar_blind_sleeper_scan":
+        from namtar.recon.backdoor_xray import scan_blind_sleeper_resonance
+
+        hp = str(args.get("harvest_path") or "").strip() or None
+        return scan_blind_sleeper_resonance(
+            str(args["model_path"]),
+            harvest_path=hp,
+            writer_family=str(args.get("writer_family", "attn_output")),
+            max_tensors=int(args.get("max_tensors", 32)),
+        )
+    if name == "namtar_benchmark_suite":
+        from namtar.tools.turnkey import generate_obsidian_html_dossier, run_doctor, run_standardized_benchmark
+
+        action = str(args.get("action", "doctor"))
+        if action == "doctor":
+            return run_doctor(endpoint=str(args.get("endpoint") or ""))
+        if action == "report":
+            return generate_obsidian_html_dossier(str(args["receipt_path"]), str(args["out_html"]))
+        if action == "bench":
+            return run_standardized_benchmark(str(args["endpoint"]), suite=str(args.get("suite", "all")))
+        raise ValueError(f"Unsupported action: {action}")
     raise ValueError(f"Unknown Namtar MCP tool: {name}")
 
 

@@ -89,9 +89,13 @@ def export_kv_invariant_lora_gguf(
     hessians_lowrank: dict[str, tuple[np.ndarray, np.ndarray, float]] | None = None,
     rho: float = 10.0,
     sign: float = -1.0,
+    swiglu_neuron_masks: dict[int, np.ndarray] | None = None,
+    swiglu_extra_gain: float = 1.0,
     notes: str = "Namtar Gear 3 KV-Invariant LoRA",
 ) -> dict[str, Any]:
     """Export a spec-compliant llama.cpp GGUF LoRA adapter strictly excluding Q/K/V projections."""
+    from namtar.math.swiglu_conditional import apply_swiglu_conditional_cut_fp64
+
     idx: GGUFIndex = open_gguf_index(str(base_spec), load_vocab=False)
     contract: ArchContract = inspect_arch_contract(idx, allow_routed_experts=False, shard_lock_readonly=True)
     targets = contract.active_writers(families=families)
@@ -124,9 +128,28 @@ def export_kv_invariant_lora_gguf(
         m_al = None
         if layer_mode_alphas and w.layer in layer_mode_alphas:
             m_al = np.asarray(layer_mode_alphas[w.layer], dtype=np.float64) * float(w.damping)
-        lora_a, lora_b = factor_dwm_to_lora_ab(
-            w_mat, q_orth, h_b, alpha=eff_alpha, mode_alphas=m_al, hessian_lowrank=h_lr, rho=rho, sign=sign
-        )
+        if (
+            swiglu_neuron_masks is not None
+            and w.family == "ffn_down"
+            and w.layer in swiglu_neuron_masks
+            and swiglu_neuron_masks[w.layer].shape[0] == w_mat.shape[1]
+        ):
+            sw_res = apply_swiglu_conditional_cut_fp64(
+                w_mat,
+                q_orth,
+                swiglu_neuron_masks[w.layer],
+                alpha=eff_alpha * float(swiglu_extra_gain),
+                mode_alphas=(m_al * float(swiglu_extra_gain)) if m_al is not None else None,
+                q_prot=q_prot,
+                hessian_lowrank=h_lr,
+                rho=rho,
+                sign=sign,
+            )
+            lora_a, lora_b = sw_res["lora_a"], sw_res["lora_b"]
+        else:
+            lora_a, lora_b = factor_dwm_to_lora_ab(
+                w_mat, q_orth, h_b, alpha=eff_alpha, mode_alphas=m_al, hessian_lowrank=h_lr, rho=rho, sign=sign
+            )
         raw_pairs.append((w.tensor_name, lora_a, lora_b, r_i))
         exported_names.append(w.tensor_name)
 

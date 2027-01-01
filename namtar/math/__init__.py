@@ -17,9 +17,12 @@ from namtar.math.codecs_gguf import (
     CodecAuditResult,
     CodecError,
     GGUFQ4KCodec,
+    GGUFQ5KCodec,
+    GGUFQ6KCodec,
     GGUFQ80Codec,
     MXFP4Block32Codec,
     apply_namtar_diff,
+    build_b26_hessian_weighted_basis,
     create_namtar_diff,
     encode_bf16_bytes,
     encode_f16_bytes,
@@ -27,6 +30,16 @@ from namtar.math.codecs_gguf import (
     encode_gguf_tensor_bytes,
     rollback_namtar_diff,
     verify_namtar_diff,
+)
+from namtar.math.cartridge_algebra import (
+    compose_orthogonal_cartridge_bundle,
+    disentangle_cartridge_directions,
+    stack_gguf_loras_orthogonal,
+)
+from namtar.math.pontryagin_control import solve_pontryagin_helical_control
+from namtar.math.swiglu_conditional import (
+    apply_swiglu_conditional_cut_fp64,
+    extract_swiglu_conditional_coalition,
 )
 from namtar.math.curvature_dwm import (
     BenignHessianAccumulator,
