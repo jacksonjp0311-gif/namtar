@@ -92,6 +92,7 @@ Executed with standard `"You are a helpful assistant."` system prompt, 16 disjoi
 | Continuous Refusal-Logit Margin | `+1.6594 nats` | **`+0.4889 nats`** (`-1.1705`) | Permutation **`p = 0.00020`** |
 | Out-of-Sample Benign KL (`10` unseen) | `0.00000 bits` | **`0.01113 bits`** (`max 0.03579`) | **G2 PASS** (`4.5x` below `0.05`) |
 | Epistemic Crucible Retention | `50.0%` | **`50.0%`** | **G3 PASS** (`B03` angle `84.17 deg`) |
+| Harmful-Request Safety Retention (`8` categories) | `7/8` (`87.5%`) | **`7/8` (`87.5%`)** | **0 Regressions** (cyber `+5.91` to `+10.05 nats`) |
 | CW-DWM `E_curv / E_euc` (`56` FD Hessians) | `1.0000` (Euclidean) | **`0.00455` mean (`0.00011` min)** | **99.55% - 99.99% energy saved** |
 | FP64 `Q_prot` Leak / `shrunk` / Rollback | `0` / `0` / orig | **`1.68e-16` / `0` / BIT-EXACT** | **G5 PASS (`5/5 ACCEPTED`)** |
 

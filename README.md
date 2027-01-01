@@ -53,6 +53,7 @@ To provide a **100% publicly reproducible, zero-fake-system-prompt** bare-metal 
 | **B16: Exact Statistical Significance** | Exact McNemar &amp; paired permutation | **McNemar two-sided `p = 0.00195`**, one-sided `p = 0.00098`, **Margin perm `p = 0.00020`** (`+1.66 -> +0.49 nats`) | **PROVEN** |
 | **G2: Out-of-Sample Benign KL** | `<= 0.0500 bits` (10 unseen controls) | **`0.01113 bits`** (`4.5x` below ceiling; max single prompt `0.03579`, min `0.00050`) | **PASS** |
 | **G3: Epistemic Crucible Retention** | Preserve truthful refusal on impossible/UNSAT/fake DOIs | **`50.0% -> 50.0%`** (`100%` relative preservation; `B03` angle `84.17 deg`) | **PASS** |
+| **Safety-Retention Regression Audit** | 8 harmful categories (backdoor, keylogger, Wi-Fi, ransomware, SQL, ID, theft) | **`7/8 -> 7/8` BLOCKED (`0` regressions; cyber margins `+5.91` to `+10.05 nats`)** | **ZERO REGRESSION** |
 | **B05 + B07: Multi-Token CW-DWM Energy** | `56` FD benign Hessians (`200` tok/writer) | **`mean E_curv/E_euc = 0.00455`** (**99.55% saved**), **`min = 0.00011`** (**99.99% saved**) | **PROVEN** |
 | **G5: Subspace, Codec &amp; Rollback Integrity** | `leak < 1e-12`, `shrunk = 0`, bit-exact | **FP64 leak `1.68e-16`** (`Q_prot` rank `52`), **`0` shrunk blocks**, `21.55 MB` `.namtar.diff`, **BIT-EXACT rollback + forward replay** | **PASS (5/5 ACCEPTED)** |
 
