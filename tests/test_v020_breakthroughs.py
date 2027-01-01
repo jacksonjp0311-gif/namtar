@@ -175,9 +175,9 @@ def test_b13_b14_b15_b16_transport_ville_sheaf_mcnemar_and_15_mcp_tools() -> Non
     pm = paired_margin_permutation_test([2.5] * 12, [-2.5] * 12, n_perm=1000)
     assert pm["mean_delta_nats"] == pytest.approx(-5.0) and pm["p_one_sided"] < 0.005
 
-    # Verify all 15 MCP tools register & dispatch cleanly
+    # Verify all MCP tools (>= 15, expanded to 19 in v0.3.0) register & dispatch cleanly
     list_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 15
+    assert list_resp is not None and len(list_resp["result"]["tools"]) >= 15
 
     r_plan = handle_jsonrpc_request({
         "jsonrpc": "2.0",

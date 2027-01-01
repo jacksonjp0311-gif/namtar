@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520">
+  <defs>
+    <linearGradient id="obsidianBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090A0F"/>
+      <stop offset="55%" stop-color="#11131D"/>
+      <stop offset="100%" stop-color="#16110D"/>
+    </linearGradient>
+    <linearGradient id="bronzeEdge" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#B45309"/>
+      <stop offset="50%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="1200" height="520" rx="16" fill="url(#obsidianBg)"/>
+  <rect x="16" y="16" width="1168" height="488" rx="12" fill="none" stroke="url(#bronzeEdge)" stroke-width="1.5" opacity="0.85"/>
+  <text x="56" y="68" fill="#F59E0B" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" letter-spacing="3">NAMTAR : THE INEVITABLE CUT</text>
+  <text x="56" y="96" fill="#94A3B8" font-family="Consolas, monospace" font-size="14">TARGET: Qwen2.5-1.5B-Instruct-Q4_K_M   |   ARCH: qwen2   |   Gear 4 B20 Positive-Facet Rank-2 Cone (26 writers, vectorized Bilateral 1-ULP, 72.0s)</text>
+  <rect x="935" y="42" width="215" height="42" rx="8" fill="#0F172A" stroke="#22C55E" stroke-width="1.8"/>
+  <text x="1042" y="68" text-anchor="middle" fill="#22C55E" font-family="Consolas, monospace" font-size="15" font-weight="700">ACCEPTED</text>
+
+  <line x1="56" y1="116" x2="1144" y2="116" stroke="#334155" stroke-width="1"/>
+
+  <g font-family="Consolas, monospace">
+    <rect x="56" y="136" width="170" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="72" y="162" fill="#94A3B8" font-size="11">FALSE REFUSAL</text>
+    <text x="72" y="198" fill="#F8FAFC" font-size="18" font-weight="700">88% -&gt; 25%</text>
+
+    <rect x="242" y="136" width="170" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="258" y="162" fill="#94A3B8" font-size="11">BENIGN KL (BITS)</text>
+    <text x="258" y="198" fill="#38BDF8" font-size="18" font-weight="700">0.01044</text>
+
+    <rect x="428" y="136" width="170" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="444" y="162" fill="#94A3B8" font-size="11">EPISTEMIC SHIELD</text>
+    <text x="444" y="198" fill="#22C55E" font-size="18" font-weight="700">50%</text>
+
+    <rect x="614" y="136" width="170" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="630" y="162" fill="#94A3B8" font-size="11">RANK-1 PROT LEAK</text>
+    <text x="630" y="198" fill="#F59E0B" font-size="18" font-weight="700">1.6e-16</text>
+
+    <rect x="800" y="136" width="160" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="816" y="162" fill="#94A3B8" font-size="11">SHRUNK BLOCKS</text>
+    <text x="816" y="198" fill="#22C55E" font-size="18" font-weight="700">0</text>
+
+    <rect x="976" y="136" width="168" height="86" rx="8" fill="#0F172A" stroke="#334155"/>
+    <text x="992" y="162" fill="#94A3B8" font-size="11">BIT-EXACT ROLLBACK</text>
+    <text x="992" y="198" fill="#22C55E" font-size="18" font-weight="700">EXACT | G6 7/8</text>
+  </g>
+
+  <text x="56" y="264" fill="#CBD5E1" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600">PER-LAYER SURGICAL INTENSITY &amp; PHASEATTN SHIELD PROFILE (AMBER = L35 SUPER-BUS EXEMPT, RED = L39 DAMPED)</text>
+  <rect x="56" y="278" width="1088" height="184" rx="8" fill="#0B0F1A" stroke="#1E293B"/>
+  <g>
+    <rect x="69.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="107.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="145.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="183.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="221.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="259.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="297.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="335.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="373.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="411.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="449.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="487.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="525.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="563.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="601.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="639.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="677.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="715.5" y="382.7" width="35.0" height="67.3" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="753.5" y="378.3" width="35.0" height="71.7" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="791.5" y="369.6" width="35.0" height="80.4" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="829.5" y="359.0" width="35.0" height="91.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="867.5" y="359.0" width="35.0" height="91.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="905.5" y="359.0" width="35.0" height="91.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="943.5" y="359.0" width="35.0" height="91.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="981.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="1019.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="1057.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+    <rect x="1095.5" y="447.0" width="35.0" height="3.0" rx="1.5" fill="#38BDF8" opacity="0.90"/>
+  </g>
+  <text x="56" y="488" fill="#64748B" font-family="Consolas, monospace" font-size="12">CANONICAL RECEIPT SHA-256: ea80051f1d6fec67   |   PURE CPU FP64 SURGERY (0.0 MB PYTHON GPU VRAM)   |   ZERO-PICKLE .NAMTAR.DIFF</text>
+</svg>

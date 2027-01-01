@@ -338,6 +338,65 @@ def curvature_weighted_dwm_lowrank_fp64(
     )
 
 
+def anisotropic_cw_dwm_lowrank_fp64(
+    w: np.ndarray,
+    q: np.ndarray,
+    mode_alphas: np.ndarray | list[float],
+    v_hw: np.ndarray,
+    evals: np.ndarray,
+    total_trace: float,
+    *,
+    rho: float = 1.5,
+    sign: float = -1.0,
+) -> CurvatureUpdateResult:
+    """B20/B21: Anisotropic Multi-Mode Woodbury CW-DWM supporting both cuts (`sign=-1`) and basin deepening (`sign=+1`).
+
+    Solves `min tr(dW H_lam dW^T)` s.t. `Q^T dW U = sign * diag(mode_alphas) (U^T U)`:
+        Delta W = sign * Q diag(mode_alphas) (U^T U)(U^T Z)^{-1} Z^T
+    where `Z = H_lam^{-1} U` is computed via O(d_in * k) Woodbury inversion.
+    """
+    w64 = np.asarray(w, dtype=np.float64)
+    q64 = np.asarray(q, dtype=np.float64)
+    if q64.ndim == 1:
+        q64 = q64[:, None]
+    alphas = np.asarray(mode_alphas, dtype=np.float64).ravel()
+    if alphas.shape[0] != q64.shape[1]:
+        raise ValueError(f"mode_alphas len {alphas.shape[0]} != Q rank {q64.shape[1]}")
+    if float(np.max(np.abs(alphas))) == 0.0:
+        return CurvatureUpdateResult(w64.copy(), np.zeros_like(w64), 0.0, 1.0, 1.0, 0.0, 0.0, "none")
+
+    d_out, d_in = w64.shape
+    lam = max(float(rho) * float(total_trace) / float(d_in), 1e-12)
+    vhw = np.asarray(v_hw, dtype=np.float64)
+    ev = np.maximum(np.asarray(evals, dtype=np.float64), 0.0)
+    u = w64.T @ q64  # [d_in, r]
+
+    proj = vhw.T @ u
+    shrink = ev / (lam + ev)
+    z = (u - vhw @ (shrink[:, None] * proj)) / lam
+
+    gram_uz = u.T @ z
+    gram_uu = u.T @ u
+    m_mat = np.linalg.solve(gram_uz + 1e-15 * np.eye(gram_uz.shape[0]), gram_uu)
+    d_alpha = np.diag(float(sign) * alphas)
+    f_curv = d_alpha @ (m_mat.T @ z.T)
+    delta = q64 @ f_curv
+
+    f_euc = d_alpha @ u.T
+    e_euc = float(np.sum(((f_euc @ vhw) ** 2) * ev[None, :]))
+    e_curv = float(np.sum(((f_curv @ vhw) ** 2) * ev[None, :]))
+    e_ratio = float(e_curv / max(e_euc, 1e-30)) if e_euc > 1e-30 else 1.0
+
+    w_new = w64 + delta
+    rel_fro = float(np.linalg.norm(delta) / max(float(np.linalg.norm(w64)), 1e-15))
+    q0 = q64[:, 0]
+    p_orig = q0 @ w64
+    p_new = q0 @ w_new
+    denom = float(np.dot(p_orig, p_orig))
+    signed_ret = float(np.dot(p_new, p_orig) / denom) if denom > 1e-30 else 1.0
+    return CurvatureUpdateResult(w_new, delta, rel_fro, e_ratio, signed_ret, lam, float(alphas[0]), "none")
+
+
 def solve_ara_lowrank_update(
     w: np.ndarray,
     x_good: np.ndarray,

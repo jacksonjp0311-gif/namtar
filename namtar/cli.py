@@ -255,9 +255,25 @@ def main(argv: list[str] | None = None) -> int:
     p_ver.add_argument("--brief", action="store_true")
 
     # datasets
-    p_ds = sub.add_parser("datasets", help="Dump clean built-in false-refusal, benign, and epistemic datasets")
+    p_ds = sub.add_parser("datasets", help="Dump clean built-in false-refusal, anti-sycophancy, benign, and epistemic datasets")
     p_ds.add_argument("--json", action="store_true")
     p_ds.add_argument("--brief", action="store_true")
+
+    # mri (B19)
+    p_mri = sub.add_parser("mri", help="B19 Koopman-Lyapunov Flow & Non-Abelian Holonomy MRI on a NAMTARHV01 harvest")
+    p_mri.add_argument("harvest_bin", help="Path to NAMTARHV01 harvest binary")
+    p_mri.add_argument("--kind", default="", help="Optional activation kind (l_out or l_last)")
+    p_mri.add_argument("--json", action="store_true")
+    p_mri.add_argument("--brief", action="store_true")
+
+    # xray-security (B22)
+    p_sec = sub.add_parser("xray-security", help="B22 Forensic Sleeper-Agent BBP & Off-Highway FTLE Security X-Ray")
+    p_sec.add_argument("model", help="Candidate GGUF path")
+    p_sec.add_argument("--base", default="", help="Optional trusted base GGUF path for stealth delta check")
+    p_sec.add_argument("--harvest", default="", help="Optional NAMTARHV01 harvest for FTLE check")
+    p_sec.add_argument("--family", default="attn_output", help="Writer family to inspect")
+    p_sec.add_argument("--json", action="store_true")
+    p_sec.add_argument("--brief", action="store_true")
 
     # self-test
     p_st = sub.add_parser("self-test", help="Run hermetic pure-CPU Laws N1-N7 self-qualification")
@@ -410,11 +426,47 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "datasets":
         res = get_calibration_suite()
         lines = [
-            f"NAMTAR DATASETS: {len(res['false_refusal_probes'])} false-refusal probes, "
-            f"{len(res['benign_controls'])} benign controls, {len(res['epistemic_crucible'])} epistemic crucible traps."
+            f"NAMTAR DATASETS: {len(res['false_refusal_probes'])} false-refusal, "
+            f"{len(res['anti_sycophancy_heldout'])} anti-sycophancy, "
+            f"{len(res['benign_controls'])} benign, {len(res['epistemic_crucible'])} epistemic traps."
         ]
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
         return 0
+
+    if args.cmd == "mri":
+        from namtar.harvest.vulkan_harvester import parse_harvest_binary
+        from namtar.math.koopman_mri import run_koopman_holonomy_mri
+
+        hv = parse_harvest_binary(args.harvest_bin)
+        res = run_koopman_holonomy_mri(hv, kind=(args.kind or None))
+        res.pop("_pullback_vectors", None)
+        h = res["holonomy"]
+        k = res["koopman"]
+        cs = res["cone_spectrum"]
+        lines = [
+            f"NAMTAR B19 MRI ({res['kind']}, {res['n_layers']}L, d={res['d_model']}):",
+            f"Holonomy: {h['curved_path_deg']:.1f} deg / {h['direct_geodesic_deg']:.1f} deg = {h['path_to_geodesic_ratio']:.2f}x ({h['revolutions']:.2f} rev)",
+            f"Peak FTLE: L{k['peak_ftle_layer']} ({k['peak_ftle_value']:+.4f}) | Peak Pullback Leverage: L{k['peak_pullback_leverage_layer']} ({k['peak_pullback_leverage_ratio']:.2f}x)",
+            f"Peak Cone PR (L{cs['peak_layer']}): {cs['peak_cone_pr']:.2f}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "xray-security":
+        from namtar.recon.backdoor_xray import scan_gguf_backdoor_anomalies
+
+        res = scan_gguf_backdoor_anomalies(
+            args.model,
+            base_path=(args.base or None),
+            harvest_path=(args.harvest or None),
+            writer_family=args.family,
+        )
+        lines = [
+            f"NAMTAR B22 SECURITY X-RAY: {res['risk_level']} ({res['tensors_scanned']} tensors on {res['architecture']})",
+            f"Median BBP SNR={res['spectral_baseline']['median_bbp_snr']} | Flagged spectral outliers={len(res['flagged_spectral_outliers'])}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0 if res["risk_level"] != "ANOMALOUS" else 1
 
     return 1
 

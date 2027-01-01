@@ -175,6 +175,7 @@ def test_gear3_kv_lora_exact_factorization_and_gear4_rollback(tmp_path: Path) ->
     assert g3["kv_invariant"] is True
     assert g3["target_tensors"] == 2
     l_idx = open_gguf_index(str(lora_path))
+    assert l_idx.metadata["general.type"] == "adapter"
     assert l_idx.metadata["adapter.type"] == "lora"
     assert l_idx.metadata["phaseattn.kv_invariant"] == "true"
     assert all("attn_k" not in t for t in l_idx.tensors)

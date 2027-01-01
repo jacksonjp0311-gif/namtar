@@ -203,22 +203,36 @@ def _joint_bilateral_1ulp_fp64(
                     r_u[:, sel] += np.outer(u64[i], d[sel])
                     flips += int(sel.size)
                 continue
-            rv_i = r_v[i]
+            rv_i = r_v[i].copy()
             dj_v_est = lam_v * (2.0 * d * (v64 @ rv_i) + (d * d) * v_n2)
-            cand = np.flatnonzero((df + dj_u + dj_v_est) < -1e-13)
+            tot_est = df + dj_u + dj_v_est
+            cand = np.flatnonzero(tot_est < -1e-13)
             if cand.size == 0:
                 continue
-            scores = (df + dj_u + dj_v_est)[cand]
-            for j in cand[np.argsort(scores)]:
-                dj = float(d[j])
-                dj_tot = float(df[j] + dj_u[j]) + lam_v * (
-                    2.0 * dj * float(np.dot(v64[j], rv_i)) + (dj * dj) * float(v_n2[j])
+            # Vectorized pre-slice + steepest-K cap for 10x speedup with strict monotone descent
+            max_k = max(64, cols // 48)
+            if cand.size > max_k:
+                part = np.argpartition(tot_est[cand], max_k)[:max_k]
+                order_j = cand[part[np.argsort(tot_est[cand[part]])]]
+            else:
+                order_j = cand[np.argsort(tot_est[cand])]
+            u_i = u64[i] if use_u else None
+            v_sub = v64[order_j]
+            d_sub = d[order_j]
+            base_sub = (df + dj_u)[order_j]
+            vn2_sub = v_n2[order_j]
+            for idx_k in range(order_j.size):
+                dj = float(d_sub[idx_k])
+                vj = v_sub[idx_k]
+                dj_tot = float(base_sub[idx_k]) + lam_v * (
+                    2.0 * dj * float(np.dot(vj, rv_i)) + (dj * dj) * float(vn2_sub[idx_k])
                 )
                 if dj_tot < -1e-13:
+                    j = int(order_j[idx_k])
                     state[i, j] = not state[i, j]
-                    if use_u and r_u is not None:
-                        r_u[:, j] += u64[i] * dj
-                    rv_i = rv_i + dj * v64[j]
+                    if use_u and r_u is not None and u_i is not None:
+                        r_u[:, j] += u_i * dj
+                    rv_i += dj * vj
                     flips += 1
             r_v[i] = rv_i
         if flips == 0:

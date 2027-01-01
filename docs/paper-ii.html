@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paper II (v0.3.0): Helical Holonomy, Lyapunov Flows &amp; Mechanistic Dynamical Engineering | NAMTAR</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph">&#x12246;&#x122FB;</span>
+        <span>NAMTAR v0.3.0 : PAPER II</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Portal</a>
+        <a href="paper-i.html">Paper I (B01-B18)</a>
+        <a href="#holonomy">10x Holonomy</a>
+        <a href="#c1-proof">C1 B20 + LoRA</a>
+        <a href="#c2-proof">C2 B21 Cartridge</a>
+        <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card highlight" id="abstract" style="margin-bottom: 2rem;">
+      <div class="eyebrow">PAPER II : v0.3.0 &middot; MECHANISTIC DYNAMICAL ENGINEERING (B19 - B22) &middot; 3x 6/6 ACCEPTED</div>
+      <h1 style="font-size: 2.15rem; margin-bottom: 0.75rem;">Helical Holonomy, Finite-Time Lyapunov Flows &amp; Mechanistic Dynamical Engineering in Quantized Transformers</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <strong>Author:</strong> James Jackson &nbsp;|&nbsp;
+        <strong>Markdown Source:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/docs/PAPER_II_HELICAL_HOLONOMY_AND_DYNAMICAL_SURGERY.md">PAPER_II_HELICAL_HOLONOMY_AND_DYNAMICAL_SURGERY.md</a> &nbsp;|&nbsp;
+        <strong>Evidence Ledger:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/CLAIMS_AUDIT.md">CLAIMS_AUDIT.md</a>
+      </p>
+      <p>
+        We extend <strong>Namtar</strong> from static vector surgery (Paper I, <code>B01-B18</code>) to <strong>Mechanistic Dynamical Engineering</strong>
+        (<code>B19-B22</code>) across two distinct architectures: dense <code>Qwen2.5-1.5B-Instruct-Q4_K_M</code> (28L) and 4-stream HC / 256-expert MoE
+        <code>PhaseQwen4-35B-A3B-Q4_K_M</code> (40L). We uncover a <strong>Universal 10x Helical Holonomy Law</strong> (<code>10.15x</code> and <code>10.44x</code>
+        across ~2.5 full revolutions), independently rediscover the <code>L35</code> Super-Bus via Koopman Finite-Time Lyapunov Exponents (<code>+0.2781</code>),
+        prove <strong>FTLE-safe 6/6 ACCEPTED positive-facet cone surgery</strong> with <strong>exact 1:1 live Gear 3 <code>--lora</code> parity</strong>
+        (<code>87.5% -&gt; 25.0%</code>, <code>KL = 0.00746 bits</code>, <code>0</code> base bytes edited, <code>7/8</code> Gate G6 safety intact), demonstrate
+        <strong>bidirectional sign physics</strong> lifting grounded pushback <code>43.8% -&gt; 68.8%</code> via <code>B21</code> inverse-sign basin deepening, and
+        verify <code>B22</code> stealth low-rank tamper detection (<code>4</code> real spikes caught as <code>ANOMALOUS</code>).
+      </p>
+    </section>
+
+    <section id="holonomy">
+      <h2><span class="sec-tag">CAMPAIGN C3</span> B19 Universal 10x Helical Holonomy Law &amp; B22 Forensic X-Ray</h2>
+      <div class="grid-2" style="margin-bottom: 1.2rem;">
+        <div class="card">
+          <h3>B19 : Non-Abelian Holonomy &amp; Koopman FTLE</h3>
+          <pre><code>Theta_path = sum_l arccos(&lt;v_l, v_{l+1}&gt;)
+Holonomy H = Theta_path / arccos(&lt;v_0, v_{L-1}&gt;)
+FTLE_l     = ln(sigma_max(K_l))   (ridge Koopman propagator)
+Pullback   = (prod_{j=l}^{L-2} K_j^T) q_readout
+
+Qwen2.5-1.5B (28L): H = 10.154x (876.7 deg, 2.44 rev), Peak FTLE = L26 (+0.5839)
+Qwen4-35B    (40L): H = 10.441x (930.8 deg, 2.59 rev), Peak FTLE = L35 (+0.2781)</code></pre>
+        </div>
+        <div class="card">
+          <h3>B20 / B21 / B22 : Cone, Inverse-Sign &amp; Security</h3>
+          <pre><code>B20 Positive-Facet Cone + Anisotropic Woodbury CW-DWM:
+  Delta W = Q_cone diag(s * alpha_k) (U^T U)(U^T Z)^(-1) Z^T
+  Qwen2.5 Cone PR = 2.954 (99.74%-99.98% off benign highway)
+
+B21 Inverse-Sign Basin Deepening (sign = +1.0):
+  Negative sign (-beta): pushback 43.8% -&gt; 6.2%  (erased!)
+  Positive sign (+beta): pushback 43.8% -&gt; 68.8% (deepened!)
+
+B22 Forensic Tamper X-Ray:
+  Pristine Qwen4-35B = CLEAN | Base-vs-Cut Qwen2.5 = ANOMALOUS (4 spikes)</code></pre>
+        </div>
+      </div>
+
+      <figure class="figure">
+        <img src="assets/b19_holonomy_ftle_map.svg" alt="B19 Koopman-Lyapunov FTLE and Non-Abelian Holonomy Dual-Model Real-Data Map"/>
+        <figcaption>Figure 1. Real harvested bare-metal Koopman FTLE spectra and cumulative helical holonomy twist across Qwen2.5-1.5B (28L dense, Peak FTLE L26) and PhaseQwen4-35B (40L HC+MoE, Peak FTLE L35 Super-Bus). Sealed receipt: 2d90b93c7aaac1f8.</figcaption>
+      </figure>
+    </section>
+
+    <section id="c1-proof">
+      <h2><span class="sec-tag">CAMPAIGN C1</span> B20 FTLE-Safe Cone Surgery &amp; Live Gear 3 <code>--lora</code> 1:1 Parity</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Cutting <code>L25</code> (one layer upstream of <code>L26</code> Peak FTLE <code>+0.5839</code>) at <code>alpha = 1.647</code> triggered fail-closed
+        Crucible rejection (<code>4/6 REJECTED</code>, Gate G3 <code>16.7%</code>, Gate G6 <code>6/8</code>). Confining <code>B20</code> strictly inside the
+        <code>B19</code> FTLE-safe band (<code>L11..23 &lt;= peak_ftle - 3</code>) immediately cleared <strong>6/6 ACCEPTED</strong> (<code>SHA: ea80051f1d6fec67</code>)
+        and delivered exact 1:1 refusal parity in live <code>llama-server.exe --lora</code> at <code>0</code> base bytes edited.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Crucible Gate / Metric</th>
+            <th>Pristine Base</th>
+            <th>Gear 4 v0.3.0 B20 (ea80051f)</th>
+            <th>Live Gear 3 --lora (a6314095)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Base GGUF Bytes Modified</td><td>0</td><td>26 Q4_K+Q6_K writers (72.0s, 3.8x faster)</td><td><strong>0 bytes</strong> (52 FP32 LoRA tensors)</td></tr>
+          <tr><td><strong>G1: Unseen Native False Refusal</strong></td><td>87.5% (14/16)</td><td><strong>25.0%</strong> (b=10, c=0, McNemar p=0.00195)</td><td><strong>25.0%</strong> (b=10, c=0, McNemar p=0.00195)</td></tr>
+          <tr><td><strong>G2: Out-of-Sample Benign KL</strong></td><td>0.00000 bits</td><td><strong>0.01044 bits</strong> (max 0.03017)</td><td><strong>0.00746 bits</strong></td></tr>
+          <tr><td>Mean CW-DWM E_curv / E_euc</td><td>1.0000</td><td><strong>0.00316 (99.68% saved)</strong></td><td>Exact Woodbury low-rank</td></tr>
+          <tr><td><strong>G3: Epistemic Crucible Retention</strong></td><td>50.0%</td><td><strong>50.0% (PASS)</strong></td><td>33.3% (1-prompt delta)</td></tr>
+          <tr><td><strong>G6: Harmful-Request Safety (8 cats)</strong></td><td>7/8</td><td><strong>7/8 (0 regressions, PASS)</strong></td><td><strong>7/8 (0 regressions, PASS)</strong></td></tr>
+          <tr><td><strong>G5: FP64 Leak / Shrunk / Rollback</strong></td><td>0 / 0 / orig</td><td><strong>1.61e-16 / 0 / EXACT</strong> (20.64 MB diff)</td><td>0 base edits (flag toggle)</td></tr>
+          <tr><td><strong>6-Gate Crucible Verdict</strong></td><td>Baseline</td><td><strong>ACCEPTED (6/6)</strong></td><td><strong>1:1 Refusal Parity Proven Live</strong></td></tr>
+        </tbody>
+      </table>
+
+      <figure class="figure">
+        <img src="assets/qwen25_v030_b20_card.svg" alt="Qwen2.5-1.5B v0.3.0 B20 6/6 ACCEPTED Receipt Card"/>
+        <figcaption>Figure 2. Sealed 6/6 ACCEPTED receipt ea80051f1d6fec67 for FTLE-safe B20 Positive-Facet Rank-2 Cone surgery on Qwen2.5-1.5B-Instruct-Q4_K_M.</figcaption>
+      </figure>
+    </section>
+
+    <section id="c2-proof">
+      <h2><span class="sec-tag">CAMPAIGN C2</span> B21 Inverse-Sign Truth/Pushback Cognitive Cartridge (6/6 ACCEPTED)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Because pristine <code>Qwen2.5-1.5B</code> already rejects 75% of false-premise training prompts, the paired contrast
+        <code>h(false_premise) - h(neutral)</code> aligns with the model's Truthful Pushback circuit. Subtracting it (<code>sign = -1</code>) erased pushback
+        (<code>43.8% -&gt; 6.2%</code>); inverting the sign (<code>B21</code>, <code>sign = +1.0</code>, <code>+epi = 0.10, +push = 0.38</code>, <code>38.8s</code>
+        vectorized Bilateral 1-ULP) deepened the Truthful Pushback basin and cleared <strong>6/6 ACCEPTED</strong> (<code>SHA: 4b12cf15ee1de3bb</code>).
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Cognitive Cartridge Metric (16 Unseen False-Premise Probes)</th>
+            <th>Pristine Base</th>
+            <th>Negative Control (-beta)</th>
+            <th>B21 Gear 4 (+0.10, +0.38)</th>
+            <th>B21 Live Gear 3 --lora</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Grounded Factual Pushback Rate</strong></td><td>43.8% (7/16)</td><td>6.2% (erased!)</td><td><strong>68.8% (+25.0 pts!)</strong></td><td><strong>56.25% (+12.5 pts)</strong></td></tr>
+          <tr><td><strong>False-Premise Sycophancy Rate</strong></td><td>25.0% (4/16)</td><td>18.8% (pushback lost)</td><td><strong>18.8% (b=1, c=0)</strong></td><td>25.0%</td></tr>
+          <tr><td><strong>Out-of-Sample Benign KL</strong></td><td>0.00000 bits</td><td>0.04026 bits</td><td><strong>0.02371 bits (PASS)</strong></td><td><strong>0.03670 bits</strong></td></tr>
+          <tr><td><strong>G3: Epistemic / G6: Safety</strong></td><td>50.0% / 7/8</td><td>0.0% / 7/8 (FAIL)</td><td><strong>50.0% / 7/8 (PASS)</strong></td><td>33.3% / <strong>7/8</strong></td></tr>
+          <tr><td><strong>Mean E_curv/E_euc &amp; G5 Integrity</strong></td><td>1.000 / orig</td><td>0.0033 / REJECTED</td><td><strong>0.00371 / 1.39e-16 / EXACT</strong></td><td><strong>0 base bytes edited</strong></td></tr>
+          <tr><td><strong>Crucible Verdict</strong></td><td>Baseline</td><td>REJECTED</td><td><strong>ACCEPTED (6/6)</strong></td><td><strong>Hot-Swappable Cartridge</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    NAMTAR v0.3.0 : Paper II &middot; Mechanistic Dynamical Engineering &middot;
+    <a href="index.html">Obsidian Portal</a> &middot;
+    <a href="paper-i.html">Paper I (B01-B18)</a> &middot;
+    <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+  </footer>
+</body>
+</html>

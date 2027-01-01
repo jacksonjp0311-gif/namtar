@@ -32,12 +32,18 @@ from namtar.math.curvature_dwm import (
     BenignHessianAccumulator,
     CurvatureUpdateResult,
     analytic_rmsnorm_damping_perp,
+    anisotropic_cw_dwm_lowrank_fp64,
     check_hall_support_feasibility,
     curvature_weighted_dwm_fp64,
     curvature_weighted_dwm_lowrank_fp64,
     extract_lowrank_hessian_from_activations,
     safe_row_norm_restore,
     solve_ara_lowrank_update,
+)
+from namtar.math.koopman_mri import (
+    extract_positive_cone_facets,
+    generate_holonomy_ftle_svg,
+    run_koopman_holonomy_mri,
 )
 from namtar.math.deconfound import (
     DirectionDiagnostics,

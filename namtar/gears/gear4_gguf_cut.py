@@ -575,3 +575,147 @@ class NamtarShardPatcher:
             "diff_artifact": diff_info,
             "tensors": reports,
         }
+
+    def apply_anisotropic_cone_cut(
+        self,
+        layer_cone_bases: dict[int, np.ndarray],
+        layer_mode_alphas: dict[int, list[float] | np.ndarray],
+        *,
+        hessians_lowrank: dict[str, tuple[np.ndarray, np.ndarray, float]],
+        q_prot: np.ndarray | None = None,
+        rho: float = 1.5,
+        sign: float = -1.0,
+        absorption: AbsorptionMode = "bilat-auto",
+        diff_out_path: str | Path | None = None,
+        cartridge_name: str = "B20_positive_cone",
+    ) -> dict[str, Any]:
+        """B20/B21: Anisotropic Positive-Facet Cone Cut (`sign=-1`) or Basin Deepening (`sign=+1`).
+
+        Combines B19/B20 positive-facet multi-mode bases, B06 per-layer alpha weighting,
+        B07 multi-token FD benign Hessians, Law N3 `Q_prot` FP64 orthogonalization, and
+        Law N5 preserve-or-grow Joint Bilateral 1-ULP GGUF writing with `.namtar.diff`.
+        """
+        from namtar.math.curvature_dwm import anisotropic_cw_dwm_lowrank_fp64
+
+        ro_shards = set(self.contract.readonly_hardlink_shards)
+        exempt_layers = set(self.contract.exempt_layers.keys())
+        by_shard: dict[str, list[tuple[str, bytes]]] = {}
+        diff_entries: list[dict[str, Any]] = []
+        reports: list[dict[str, Any]] = []
+        total_grown = 0
+        total_shrunk = 0
+        total_nonfinite = 0
+        max_fp64_leak = 0.0
+
+        qp_chk: np.ndarray | None = None
+        if q_prot is not None and np.asarray(q_prot).size > 0:
+            qp_chk = np.asarray(q_prot, dtype=np.float64)
+            if qp_chk.ndim == 1:
+                qp_chk = qp_chk[:, None]
+
+        for w in self.contract.active_writers():
+            if w.layer in exempt_layers:
+                continue
+            q_raw = layer_cone_bases.get(w.layer)
+            m_alphas = layer_mode_alphas.get(w.layer)
+            if q_raw is None or m_alphas is None:
+                continue
+            if w.shard_name in ro_shards:
+                continue
+            if w.tensor_name not in hessians_lowrank:
+                continue
+
+            w_orig, orig_raw = self.get_pristine(w.tensor_name)
+            q_mat = np.asarray(q_raw, dtype=np.float64)
+            if q_mat.ndim == 1:
+                q_mat = q_mat[:, None]
+            q_orth = orth_basis_fp64([q_mat[:, j] for j in range(q_mat.shape[1])], q_prot=qp_chk)
+            alphas_eff = np.asarray(m_alphas[: q_orth.shape[1]], dtype=np.float64) * float(w.damping)
+            if float(np.max(np.abs(alphas_eff))) == 0.0:
+                continue
+
+            v_hw, ev, tr = hessians_lowrank[w.tensor_name]
+            res = anisotropic_cw_dwm_lowrank_fp64(
+                w_orig, q_orth, alphas_eff, v_hw, ev, tr, rho=rho, sign=sign
+            )
+            fp64_leak = 0.0
+            if qp_chk is not None:
+                dn = float(np.linalg.norm(res.delta))
+                if dn > 1e-15:
+                    fp64_leak = float(np.linalg.norm(qp_chk.T @ res.delta) / dn)
+            max_fp64_leak = max(max_fp64_leak, fp64_leak)
+
+            subspace_u = np.concatenate([q_orth, qp_chk[:, : min(20, qp_chk.shape[1])]], axis=1) if qp_chk is not None else q_orth
+            subspace_v = v_hw[:, : min(24, v_hw.shape[1])]
+            raw_new, aud = encode_gguf_tensor_bytes(
+                w.type_name,
+                res.w_new,
+                orig_raw,
+                absorption=absorption,
+                subspace_u=subspace_u,
+                subspace_v=subspace_v,
+                alpha=float(np.max(np.abs(alphas_eff))),
+                seed=42 + w.layer,
+            )
+            if aud.shrunk_blocks != 0 or aud.nonfinite_count != 0:
+                raise RuntimeError(f"B20 codec invariant failed on {w.tensor_name}: shrunk={aud.shrunk_blocks}")
+            total_grown += aud.grown_blocks
+            total_shrunk += aud.shrunk_blocks
+            total_nonfinite += aud.nonfinite_count
+
+            ti = self.idx.tensors[w.tensor_name]
+            by_shard.setdefault(w.shard_name, []).append((w.tensor_name, raw_new))
+            diff_entries.append({
+                "tensor": w.tensor_name,
+                "shard_name": w.shard_name,
+                "absolute_offset": ti.absolute_offset,
+                "orig_raw": orig_raw,
+                "new_raw": raw_new,
+            })
+            reports.append({
+                "tensor": w.tensor_name,
+                "layer": w.layer,
+                "family": w.family,
+                "type": w.type_name,
+                "rank": int(q_orth.shape[1]),
+                "mode_alphas": [round(float(x), 5) for x in alphas_eff],
+                "dwm": res.to_summary_dict(),
+                "fp64_design_prot_leak": float(f"{fp64_leak:.3e}"),
+                "grown_blocks": aud.grown_blocks,
+            })
+
+        for sname, items in by_shard.items():
+            spath = self.work_dir / sname
+            with spath.open("r+b") as f:
+                for tname, raw_new in items:
+                    ti = self.idx.tensors[tname]
+                    f.seek(ti.absolute_offset)
+                    f.write(raw_new)
+                f.flush()
+
+        self._last_diff_entries = diff_entries
+        diff_info = None
+        if diff_out_path is not None and diff_entries:
+            diff_info = create_namtar_diff(
+                diff_out_path,
+                diff_entries,
+                metadata={
+                    "architecture": self.contract.architecture,
+                    "method": cartridge_name,
+                    "sign": float(sign),
+                    "rho": float(rho),
+                    "absorption": absorption,
+                },
+            )
+
+        return {
+            "method": cartridge_name,
+            "sign": float(sign),
+            "tensors_modified": len(reports),
+            "total_grown_blocks": total_grown,
+            "total_shrunk_blocks": total_shrunk,
+            "total_nonfinite": total_nonfinite,
+            "max_fp64_design_prot_leak": float(f"{max_fp64_leak:.4e}"),
+            "diff_artifact": diff_info,
+            "tensors": reports,
+        }

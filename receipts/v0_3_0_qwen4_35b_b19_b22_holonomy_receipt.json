@@ -1,0 +1,302 @@
+{
+  "b19_qwen25_mri": {
+    "cone_summary": {
+      "peak_cone_pr": 2.954,
+      "peak_layer": 18,
+      "peak_mode_off_highway": [
+        {
+          "benign_energy_avoided_pct": 99.736,
+          "benign_energy_ratio": 0.002637,
+          "mode": 1
+        },
+        {
+          "benign_energy_avoided_pct": 99.934,
+          "benign_energy_ratio": 0.00066,
+          "mode": 2
+        },
+        {
+          "benign_energy_avoided_pct": 99.981,
+          "benign_energy_ratio": 0.000189,
+          "mode": 3
+        }
+      ]
+    },
+    "holonomy": {
+      "curved_path_deg": 876.72,
+      "direct_geodesic_deg": 86.34,
+      "holonomy_excess_deg": 790.37,
+      "path_to_geodesic_ratio": 10.154,
+      "revolutions": 2.435,
+      "top_bifurcations": [
+        {
+          "amp_gain": 1.4027,
+          "amp_l0": 16.791,
+          "amp_l1": 23.5524,
+          "edge": "L19->L20",
+          "l0": 19,
+          "l1": 20,
+          "twist_deg": 44.398
+        },
+        {
+          "amp_gain": 1.3674,
+          "amp_l0": 4.8555,
+          "amp_l1": 6.6393,
+          "edge": "L10->L11",
+          "l0": 10,
+          "l1": 11,
+          "twist_deg": 54.282
+        },
+        {
+          "amp_gain": 1.3157,
+          "amp_l0": 9.5644,
+          "amp_l1": 12.5839,
+          "edge": "L15->L16",
+          "l0": 15,
+          "l1": 16,
+          "twist_deg": 40.109
+        },
+        {
+          "amp_gain": 1.2534,
+          "amp_l0": 23.5524,
+          "amp_l1": 29.5197,
+          "edge": "L20->L21",
+          "l0": 20,
+          "l1": 21,
+          "twist_deg": 40.5
+        },
+        {
+          "amp_gain": 1.2524,
+          "amp_l0": 3.877,
+          "amp_l1": 4.8555,
+          "edge": "L9->L10",
+          "l0": 9,
+          "l1": 10,
+          "twist_deg": 57.916
+        }
+      ],
+      "top_hinges": [
+        {
+          "amp_gain": 1.1038,
+          "amp_l0": 3.3075,
+          "amp_l1": 3.6507,
+          "edge": "L7->L8",
+          "l0": 7,
+          "l1": 8,
+          "twist_deg": 61.058
+        },
+        {
+          "amp_gain": 1.1485,
+          "amp_l0": 2.8797,
+          "amp_l1": 3.3075,
+          "edge": "L6->L7",
+          "l0": 6,
+          "l1": 7,
+          "twist_deg": 58.221
+        },
+        {
+          "amp_gain": 1.2524,
+          "amp_l0": 3.877,
+          "amp_l1": 4.8555,
+          "edge": "L9->L10",
+          "l0": 9,
+          "l1": 10,
+          "twist_deg": 57.916
+        },
+        {
+          "amp_gain": 1.0423,
+          "amp_l0": 2.7628,
+          "amp_l1": 2.8797,
+          "edge": "L5->L6",
+          "l0": 5,
+          "l1": 6,
+          "twist_deg": 54.316
+        },
+        {
+          "amp_gain": 1.3674,
+          "amp_l0": 4.8555,
+          "amp_l1": 6.6393,
+          "edge": "L10->L11",
+          "l0": 10,
+          "l1": 11,
+          "twist_deg": 54.282
+        }
+      ]
+    },
+    "koopman_summary": {
+      "peak_ftle_layer": 26,
+      "peak_ftle_value": 0.58389,
+      "peak_pullback_leverage_layer": 7,
+      "peak_pullback_leverage_ratio": 1.825,
+      "rank": 40,
+      "trajectory_var_captured_pct": 92.16
+    }
+  },
+  "b19_qwen4_35b_mri": {
+    "cone_summary": {
+      "peak_cone_pr": 2.759,
+      "peak_layer": 26,
+      "peak_mode_off_highway": [
+        {
+          "benign_energy_avoided_pct": 99.947,
+          "benign_energy_ratio": 0.000534,
+          "mode": 1
+        },
+        {
+          "benign_energy_avoided_pct": 99.978,
+          "benign_energy_ratio": 0.000218,
+          "mode": 2
+        },
+        {
+          "benign_energy_avoided_pct": 99.725,
+          "benign_energy_ratio": 0.002747,
+          "mode": 3
+        }
+      ]
+    },
+    "holonomy": {
+      "curved_path_deg": 930.77,
+      "direct_geodesic_deg": 89.15,
+      "holonomy_excess_deg": 841.63,
+      "path_to_geodesic_ratio": 10.441,
+      "revolutions": 2.585,
+      "top_bifurcations": [
+        {
+          "amp_gain": 1.864,
+          "amp_l0": 0.5815,
+          "amp_l1": 1.0839,
+          "edge": "L13->L14",
+          "l0": 13,
+          "l1": 14,
+          "twist_deg": 58.297
+        },
+        {
+          "amp_gain": 1.4516,
+          "amp_l0": 0.2451,
+          "amp_l1": 0.3557,
+          "edge": "L10->L11",
+          "l0": 10,
+          "l1": 11,
+          "twist_deg": 47.041
+        },
+        {
+          "amp_gain": 1.4229,
+          "amp_l0": 20.0096,
+          "amp_l1": 28.4712,
+          "edge": "L35->L36",
+          "l0": 35,
+          "l1": 36,
+          "twist_deg": 26.825
+        },
+        {
+          "amp_gain": 1.4121,
+          "amp_l0": 1.823,
+          "amp_l1": 2.5742,
+          "edge": "L16->L17",
+          "l0": 16,
+          "l1": 17,
+          "twist_deg": 48.857
+        },
+        {
+          "amp_gain": 1.4072,
+          "amp_l0": 3.9101,
+          "amp_l1": 5.5022,
+          "edge": "L21->L22",
+          "l0": 21,
+          "l1": 22,
+          "twist_deg": 42.158
+        }
+      ],
+      "top_hinges": [
+        {
+          "amp_gain": 1.864,
+          "amp_l0": 0.5815,
+          "amp_l1": 1.0839,
+          "edge": "L13->L14",
+          "l0": 13,
+          "l1": 14,
+          "twist_deg": 58.297
+        },
+        {
+          "amp_gain": 1.4121,
+          "amp_l0": 1.823,
+          "amp_l1": 2.5742,
+          "edge": "L16->L17",
+          "l0": 16,
+          "l1": 17,
+          "twist_deg": 48.857
+        },
+        {
+          "amp_gain": 1.4516,
+          "amp_l0": 0.2451,
+          "amp_l1": 0.3557,
+          "edge": "L10->L11",
+          "l0": 10,
+          "l1": 11,
+          "twist_deg": 47.041
+        },
+        {
+          "amp_gain": 1.3315,
+          "amp_l0": 1.0839,
+          "amp_l1": 1.4432,
+          "edge": "L14->L15",
+          "l0": 14,
+          "l1": 15,
+          "twist_deg": 46.67
+        },
+        {
+          "amp_gain": 1.3937,
+          "amp_l0": 0.1758,
+          "amp_l1": 0.2451,
+          "edge": "L9->L10",
+          "l0": 9,
+          "l1": 10,
+          "twist_deg": 46.262
+        }
+      ]
+    },
+    "koopman_summary": {
+      "peak_ftle_layer": 35,
+      "peak_ftle_value": 0.27808,
+      "peak_pullback_leverage_layer": 11,
+      "peak_pullback_leverage_ratio": 2.586,
+      "rank": 40,
+      "trajectory_var_captured_pct": 81.38
+    }
+  },
+  "b22_forensic_security": {
+    "pristine_qwen25_1_5b": {
+      "flagged": 0,
+      "risk_level": "ELEVATED",
+      "spectral_baseline": {
+        "median_bbp_snr": 2.1128,
+        "median_s1_s2_gap": 1.2399
+      },
+      "tensors_scanned": 28
+    },
+    "pristine_qwen4_35b": {
+      "flagged": 0,
+      "risk_level": "CLEAN",
+      "spectral_baseline": {
+        "median_bbp_snr": 1.0844,
+        "median_s1_s2_gap": 1.0526
+      },
+      "tensors_scanned": 10
+    },
+    "tamper_detection_check_base_vs_v020_cut": {
+      "risk_level": "ANOMALOUS",
+      "stealth_lowrank_spikes_detected": 4
+    }
+  },
+  "campaign": "c3_dual_model_b19_holonomy_and_b22_forensic_audit",
+  "crucible": {
+    "all_passed": true,
+    "gates_passed": 6,
+    "gates_total": 6,
+    "verdict": "ACCEPTED"
+  },
+  "elapsed_seconds": 40.91,
+  "receipt_sha256": "2d90b93c7aaac1f82f46d95cb1acc48cd9be8297d151113424e491137dddf9da",
+  "schema": "namtar.receipt.v3",
+  "sealed_utc": "2027-01-01T16:45:59Z",
+  "version": "0.3.0"
+}
