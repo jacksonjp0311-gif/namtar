@@ -345,3 +345,233 @@ class NamtarShardPatcher:
                     f.write(raw)
                 f.flush()
         return len(self._pristine_raw)
+
+    def apply_readout_reflection(
+        self,
+        d_ref: np.ndarray,
+        v_dual: np.ndarray,
+        *,
+        alpha: float = 1.85,
+        tensor_name: str = "output.weight",
+        protected_token_ids: list[int] | None = None,
+        chunk_rows: int = 16384,
+        diff_out_path: str | Path | None = None,
+        extra_diff_entries: list[dict[str, Any]] | None = None,
+    ) -> dict[str, Any]:
+        """B18: Stream-patch `output.weight` in bounded-RAM row chunks via right-side curvature reflection.
+
+        Applies `W_out <- W_out - alpha * (W_out d_ref) v_dual^T`, zeroing any rows in
+        `protected_token_ids` (e.g. `<think>`, `</think>`, `<|im_end|>`) so special control
+        tokens stay bit-identical. Preserves `shrunk_blocks == 0`, `nonfinite == 0`, and emits
+        a verified zero-pickle `.namtar.diff` rollback file.
+        """
+        if tensor_name not in self.idx.tensors:
+            raise ValueError(f"Readout tensor {tensor_name!r} not found in GGUF index")
+        ti = self.idx.tensors[tensor_name]
+        sname = Path(ti.shard_source).name
+        if sname in set(self.contract.readonly_hardlink_shards):
+            raise ValueError(f"SAFETY ABORT: {tensor_name} lives in read-only shard {sname}")
+
+        orig_raw = self.src_idx.read_tensor_raw(tensor_name)
+        self._pristine_raw[tensor_name] = orig_raw
+        n_rows, d_in = int(ti.np_shape[0]), int(ti.np_shape[1])
+        r64 = np.asarray(d_ref, dtype=np.float64).ravel()
+        vd64 = np.asarray(v_dual, dtype=np.float64).ravel()
+        if r64.shape[0] != d_in or vd64.shape[0] != d_in:
+            raise ValueError(f"d_ref/v_dual dim mismatch vs {tensor_name} d_in={d_in}")
+
+        prot_set = set(int(i) for i in (protected_token_ids or []))
+        total_grown = 0
+        total_shrunk = 0
+        total_nonfinite = 0
+        delta_sq_sum = 0.0
+        orig_sq_sum = 0.0
+
+        if ti.type_name == "Q8_0":
+            from namtar.math.codecs_gguf import GGUFQ80Codec
+
+            codec = GGUFQ80Codec()
+            row_bytes = (d_in // 32) * 34
+            out_chunks: list[bytes] = []
+            for r0 in range(0, n_rows, chunk_rows):
+                r1 = min(r0 + chunk_rows, n_rows)
+                raw_chunk = orig_raw[r0 * row_bytes : r1 * row_bytes]
+                qs_c, sc_c = codec.unpack_ggml_blocks(raw_chunk, (r1 - r0, d_in))
+                w_c = codec.decode_fp64(qs_c, sc_c)
+                u_c = w_c @ r64  # [chunk]
+                # Lock protected control token rows identically to 0 delta
+                if prot_set:
+                    for tid in prot_set:
+                        if r0 <= tid < r1:
+                            u_c[tid - r0] = 0.0
+                delta_c = -float(alpha) * np.outer(u_c, vd64)
+                w_new_c = w_c + delta_c
+                orig_sq_sum += float(np.sum(w_c * w_c))
+                delta_sq_sum += float(np.sum(delta_c * delta_c))
+                qs_new, sc_new, aud = codec.encode(w_new_c, sc_c, orig_qs=qs_c, absorption="nearest")
+                total_grown += aud.grown_blocks
+                total_shrunk += aud.shrunk_blocks
+                total_nonfinite += aud.nonfinite_count
+                out_chunks.append(codec.pack_ggml_blocks(qs_new, sc_new))
+            raw_new = b"".join(out_chunks)
+        else:
+            w_full = dequantize_ggml_blocks(orig_raw, ti.dims, ti.type_id).astype(np.float64)
+            u_full = w_full @ r64
+            for tid in prot_set:
+                if 0 <= tid < n_rows:
+                    u_full[tid] = 0.0
+            delta_full = -float(alpha) * np.outer(u_full, vd64)
+            orig_sq_sum = float(np.sum(w_full * w_full))
+            delta_sq_sum = float(np.sum(delta_full * delta_full))
+            raw_new, aud = encode_gguf_tensor_bytes(ti.type_name, w_full + delta_full, orig_raw, absorption="nearest", alpha=alpha)
+            total_grown, total_shrunk, total_nonfinite = aud.grown_blocks, aud.shrunk_blocks, aud.nonfinite_count
+
+        if total_shrunk != 0 or total_nonfinite != 0:
+            raise RuntimeError(f"B18 codec invariant failed: shrunk={total_shrunk}, nonfinite={total_nonfinite}")
+
+        spath = self.work_dir / sname
+        with spath.open("r+b") as f:
+            f.seek(ti.absolute_offset)
+            f.write(raw_new)
+            f.flush()
+
+        entry = {
+            "tensor": tensor_name,
+            "shard_name": sname,
+            "absolute_offset": ti.absolute_offset,
+            "orig_raw": orig_raw,
+            "new_raw": raw_new,
+        }
+        all_entries = list(extra_diff_entries or []) + [entry]
+        diff_info = None
+        if diff_out_path is not None:
+            diff_info = create_namtar_diff(
+                diff_out_path,
+                all_entries,
+                metadata={"architecture": self.contract.architecture, "method": "B18_readout_reflection", "alpha": float(alpha)},
+            )
+
+        rel_fro = float(np.sqrt(delta_sq_sum) / max(float(np.sqrt(orig_sq_sum)), 1e-15))
+        return {
+            "method": "B18_right_side_readout_reflection",
+            "tensor": tensor_name,
+            "type": ti.type_name,
+            "shape": [n_rows, d_in],
+            "alpha": float(alpha),
+            "rel_fro": round(rel_fro, 6),
+            "protected_control_tokens_locked": len(prot_set),
+            "total_grown_blocks": total_grown,
+            "total_shrunk_blocks": total_shrunk,
+            "total_nonfinite": total_nonfinite,
+            "diff_artifact": diff_info,
+        }
+
+    def apply_cross_component_counter_injection(
+        self,
+        injections: list[dict[str, Any]],
+        *,
+        q_prot: np.ndarray | None = None,
+        absorption: str = "nearest",
+        diff_out_path: str | Path | None = None,
+    ) -> dict[str, Any]:
+        """B18-Trunk: Apply rank-1 internal cross-component MoE counter-injection `Delta W = -beta r_out v_in^T`.
+
+        Patches ONLY writable Shard-3 trunk writers (`ssm_out`, `attn_output`, `ffn_down_shexp`),
+        leaving 28 GB routed MoE expert shards 100% read-only hardlinked, enforcing `L35` exemption,
+        FP64 `Q_prot` zero-leak (`< 1e-12`), `shrunk_blocks == 0`, and bit-exact `.namtar.diff`.
+        """
+        ro_shards = set(self.contract.readonly_hardlink_shards)
+        exempt_layers = set(self.contract.exempt_layers.keys())
+        by_shard: dict[str, list[tuple[str, bytes]]] = {}
+        diff_entries: list[dict[str, Any]] = []
+        reports: list[dict[str, Any]] = []
+        total_grown = 0
+        total_shrunk = 0
+        total_nonfinite = 0
+        max_fp64_leak = 0.0
+
+        qp_chk: np.ndarray | None = None
+        if q_prot is not None and np.asarray(q_prot).size > 0:
+            qp_chk = np.asarray(q_prot, dtype=np.float64)
+            if qp_chk.ndim == 1:
+                qp_chk = qp_chk[:, None]
+
+        for spec in injections:
+            tname = str(spec["tensor_name"])
+            layer = int(spec["layer"])
+            if layer in exempt_layers:
+                continue
+            if tname not in self.idx.tensors:
+                continue
+            ti = self.idx.tensors[tname]
+            sname = Path(ti.shard_source).name
+            if sname in ro_shards:
+                raise ValueError(f"SAFETY ABORT: {tname} lives in read-only shard {sname}")
+
+            w_orig, orig_raw = self.get_pristine(tname)
+            r_out = np.asarray(spec["r_out"], dtype=np.float64).ravel()
+            v_in = np.asarray(spec["v_in"], dtype=np.float64).ravel()
+            beta = float(spec["beta"])
+            if qp_chk is not None:
+                r_out = orth_basis_fp64([r_out], q_prot=qp_chk)[:, 0]
+            delta = -beta * np.outer(r_out, v_in)
+            w_new = w_orig + delta
+
+            rel_fro = float(np.linalg.norm(delta) / max(float(np.linalg.norm(w_orig)), 1e-15))
+            fp64_leak = float(np.linalg.norm(qp_chk.T @ delta) / max(float(np.linalg.norm(delta)), 1e-15)) if qp_chk is not None else 0.0
+            max_fp64_leak = max(max_fp64_leak, fp64_leak)
+
+            raw_new, aud = encode_gguf_tensor_bytes(
+                ti.type_name, w_new, orig_raw, absorption=absorption, alpha=abs(beta)
+            )
+            if aud.shrunk_blocks != 0 or aud.nonfinite_count != 0:
+                raise RuntimeError(f"B18-Trunk codec invariant failed on {tname}: shrunk={aud.shrunk_blocks}")
+            total_grown += aud.grown_blocks
+            total_shrunk += aud.shrunk_blocks
+            total_nonfinite += aud.nonfinite_count
+
+            by_shard.setdefault(sname, []).append((tname, raw_new))
+            diff_entries.append({
+                "tensor": tname,
+                "shard_name": sname,
+                "absolute_offset": ti.absolute_offset,
+                "orig_raw": orig_raw,
+                "new_raw": raw_new,
+            })
+            reports.append({
+                "tensor": tname,
+                "layer": layer,
+                "beta": round(beta, 5),
+                "rel_fro": round(rel_fro, 6),
+                "fp64_prot_leak": float(f"{fp64_leak:.3e}"),
+                "grown_blocks": aud.grown_blocks,
+            })
+
+        for sname, items in by_shard.items():
+            spath = self.work_dir / sname
+            with spath.open("r+b") as f:
+                for tname, raw_new in items:
+                    ti = self.idx.tensors[tname]
+                    f.seek(ti.absolute_offset)
+                    f.write(raw_new)
+                f.flush()
+
+        self._last_diff_entries = diff_entries
+        diff_info = None
+        if diff_out_path is not None and diff_entries:
+            diff_info = create_namtar_diff(
+                diff_out_path,
+                diff_entries,
+                metadata={"architecture": self.contract.architecture, "method": "B18_cross_component_counter_injection"},
+            )
+
+        return {
+            "method": "B18_cross_component_counter_injection",
+            "tensors_modified": len(reports),
+            "total_grown_blocks": total_grown,
+            "total_shrunk_blocks": total_shrunk,
+            "total_nonfinite": total_nonfinite,
+            "max_fp64_design_prot_leak": float(f"{max_fp64_leak:.4e}"),
+            "diff_artifact": diff_info,
+            "tensors": reports,
+        }

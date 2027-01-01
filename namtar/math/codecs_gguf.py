@@ -344,6 +344,7 @@ class GGUFQ80Codec:
         lam_u: float = 40.0,
         lam_v: float = 40.0,
         polish_sweeps: int = 2,
+        deadband_tau: float = 0.15,
     ) -> tuple[np.ndarray, np.ndarray, CodecAuditResult]:
         _validate_absorption_mode(absorption)
         vals = np.asarray(values, dtype=np.float64)
@@ -398,7 +399,9 @@ class GGUFQ80Codec:
 
         mode = absorption
         if mode == "bilat-auto":
-            mode = "bilateral" if (subspace_u is not None or subspace_v is not None) else "nearest"
+            # On 8-bit Q8_0 (255 levels, ~0.4% ULP), preserve-or-grow nearest avoids 1-ULP bilateral flip floors
+            # while reserving Joint Bilateral 1-ULP for 4-bit Q4_K / MXFP4 or explicit absorption="bilateral".
+            mode = "nearest"
 
         if mode == "bilateral" and (subspace_u is not None or subspace_v is not None):
             # Shift int8 [-127..127] to index [0..254]
@@ -408,6 +411,11 @@ class GGUFQ80Codec:
             hi_q = np.minimum(lo_q + 1, 254).astype(np.int16)
             frac = q_shift - lo_q.astype(np.float64)
             exact_hit = (frac <= 1e-14) | (frac >= (1.0 - 1e-14))
+            # v0.2.0 Deadband Gate: lock quiet Q8_0 entries whose continuous delta is < deadband_tau * ULP
+            if orig_qs is not None and deadband_tau > 0.0:
+                orig_q64 = np.ascontiguousarray(orig_qs, dtype=np.int8).astype(np.float64)
+                quiet = np.abs(q_clip - orig_q64) < float(deadband_tau)
+                exact_hit = exact_hit | quiet
             choose_hi = frac >= 0.5
             idx_near = np.where(choose_hi, hi_q, lo_q).astype(np.int16)
             idx_alt = np.where(exact_hit, idx_near, np.where(choose_hi, lo_q, hi_q)).astype(np.int16)
@@ -841,6 +849,136 @@ class MXFP4Block32Codec:
         return codes_out, new_scales, CodecAuditResult(self.name, grown, shrunk, nonfinite_out, rel_l2, max_abs, bit_exact)
 
 
+class GGUFQ6KCodec:
+    """Law N5 native `Q6_K` super-block codec (210 bytes / 256 weights, 16 signed int8 sub-scales + FP16 d).
+
+    Guarantees `shrunk_blocks == 0`, `nonfinite == 0`, exact bit-identity when unchanged,
+    and full support for `Q4_K_M` models whose `ffn_down` writers mix `Q4_K` and `Q6_K`.
+    """
+
+    name = "gguf_q6_k"
+    block_size = 256
+    block_bytes = 210
+
+    def unpack_ggml_blocks(self, raw: bytes, shape: tuple[int, int]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        m, k = shape
+        if k % 256 != 0:
+            raise CodecError(f"Q6_K requires k % 256 == 0, got {k}")
+        n_blocks = (m * k) // 256
+        if len(raw) != n_blocks * 210:
+            raise CodecError(f"Q6_K byte length mismatch: expected {n_blocks * 210}, got {len(raw)}")
+        b = np.frombuffer(raw, dtype=np.uint8).reshape(n_blocks, 210)
+        ql = b[:, 0:128]
+        qh = b[:, 128:192]
+        sc = b[:, 192:208].view(np.int8).copy()
+        d = b[:, 208:210].copy().view("<f2").reshape(n_blocks)
+        qs = np.empty((n_blocks, 256), dtype=np.int16)
+        for half in range(2):
+            ql_h = ql[:, half * 64 : (half + 1) * 64]
+            qh_h = qh[:, half * 32 : (half + 1) * 32]
+            base = half * 128
+            qs[:, base + 0 : base + 32] = ((ql_h[:, 0:32] & 0x0F) | (((qh_h >> 0) & 3) << 4)).astype(np.int16) - 32
+            qs[:, base + 32 : base + 64] = ((ql_h[:, 32:64] & 0x0F) | (((qh_h >> 2) & 3) << 4)).astype(np.int16) - 32
+            qs[:, base + 64 : base + 96] = ((ql_h[:, 0:32] >> 4) | (((qh_h >> 4) & 3) << 4)).astype(np.int16) - 32
+            qs[:, base + 96 : base + 128] = ((ql_h[:, 32:64] >> 4) | (((qh_h >> 6) & 3) << 4)).astype(np.int16) - 32
+        return qs.reshape(m, k), sc.reshape(m, k // 16), d.reshape(m, k // 256)
+
+    def pack_ggml_blocks(self, qs: np.ndarray, sc: np.ndarray, d: np.ndarray) -> bytes:
+        m, k = qs.shape
+        n_blocks = (m * k) // 256
+        u = np.clip(qs.reshape(n_blocks, 256) + 32, 0, 63).astype(np.uint8)
+        ql = np.zeros((n_blocks, 128), dtype=np.uint8)
+        qh = np.zeros((n_blocks, 64), dtype=np.uint8)
+        for half in range(2):
+            base = half * 128
+            u1 = u[:, base + 0 : base + 32]
+            u2 = u[:, base + 32 : base + 64]
+            u3 = u[:, base + 64 : base + 96]
+            u4 = u[:, base + 96 : base + 128]
+            ql[:, half * 64 : half * 64 + 32] = (u1 & 0x0F) | ((u3 & 0x0F) << 4)
+            ql[:, half * 64 + 32 : (half + 1) * 64] = (u2 & 0x0F) | ((u4 & 0x0F) << 4)
+            qh[:, half * 32 : (half + 1) * 32] = (
+                ((u1 >> 4) & 3) | (((u2 >> 4) & 3) << 2) | (((u3 >> 4) & 3) << 4) | (((u4 >> 4) & 3) << 6)
+            )
+        out = np.empty((n_blocks, 210), dtype=np.uint8)
+        out[:, 0:128] = ql
+        out[:, 128:192] = qh
+        out[:, 192:208] = sc.reshape(n_blocks, 16).astype(np.int8).view(np.uint8)
+        out[:, 208:210] = np.ascontiguousarray(d.reshape(n_blocks), dtype="<f2").view(np.uint8).reshape(n_blocks, 2)
+        return out.tobytes()
+
+    def decode_fp64(self, qs: np.ndarray, sc: np.ndarray, d: np.ndarray) -> np.ndarray:
+        m, k = qs.shape
+        n_blocks = (m * k) // 256
+        q_sub = qs.reshape(n_blocks, 16, 16).astype(np.float64)
+        sc_f = sc.reshape(n_blocks, 16, 1).astype(np.float64)
+        d_f = d.reshape(n_blocks, 1, 1).astype(np.float64)
+        return (d_f * sc_f * q_sub).reshape(m, k)
+
+    def encode(
+        self,
+        w_target: np.ndarray,
+        orig_sc: np.ndarray,
+        orig_d: np.ndarray,
+        *,
+        orig_qs: np.ndarray | None = None,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, CodecAuditResult]:
+        vals = np.asarray(w_target, dtype=np.float64)
+        m, k = vals.shape
+        n_blocks = (m * k) // 256
+        v_sub = vals.reshape(n_blocks, 16, 16)
+        sc_new = orig_sc.reshape(n_blocks, 16).astype(np.int16).copy()
+        d_new = orig_d.reshape(n_blocks).astype(np.float64).copy()
+        d_orig_abs = np.abs(d_new).copy()
+        sc_orig_abs = np.abs(sc_new).copy()
+
+        # Preserve-or-grow sub-block scales (exact asymmetric [-32, +31] signed 6-bit bounds)
+        eff0 = d_new[:, None, None] * sc_new.astype(np.float64)[:, :, None]
+        safe_eff0 = np.where(np.abs(eff0) > 1e-15, eff0, 1.0)
+        q0 = np.where(np.abs(eff0) > 1e-15, v_sub / safe_eff0, np.where(np.abs(v_sub) > 1e-12, 100.0, 0.0))
+        need_grow = np.any((q0 > 31.5 + 1e-9) | (q0 < -32.5 - 1e-9), axis=2)
+        if np.any(need_grow):
+            max_sub = np.max(np.abs(v_sub), axis=2)  # [n_blocks, 16]
+            d_abs = np.maximum(np.abs(d_new[:, None]), 1e-12)
+            req_sc = np.ceil(max_sub / (31.0 * d_abs)).astype(np.int32)
+            overflow_blk = np.any(need_grow & (req_sc > 127), axis=1)
+            if np.any(overflow_blk):
+                blk_max = np.max(max_sub[overflow_blk], axis=1)
+                req_d = blk_max / (31.0 * 127.0)
+                sign_d = np.where(d_new[overflow_blk] < 0, -1.0, 1.0)
+                d_new[overflow_blk] = sign_d * np.maximum(np.abs(d_new[overflow_blk]), req_d * 1.01)
+                d_abs = np.maximum(np.abs(d_new[:, None]), 1e-12)
+                req_sc = np.ceil(max_sub / (31.0 * d_abs)).astype(np.int32)
+            req_sc = np.clip(req_sc, 1, 127)
+            sc_sign = np.where(sc_new < 0, -1, 1)
+            sc_abs_new = np.maximum(sc_orig_abs, np.where(need_grow, req_sc, sc_orig_abs))
+            sc_new = (sc_sign * sc_abs_new).astype(np.int16)
+
+        d_f16 = np.ascontiguousarray(d_new, dtype="<f2")
+        sc_i8 = np.clip(sc_new, -128, 127).astype(np.int8)
+        eff = d_f16.astype(np.float64)[:, None, None] * sc_i8.astype(np.float64)[:, :, None]
+        safe_eff = np.where(np.abs(eff) > 1e-15, eff, 1.0)
+        q_float = np.where(np.abs(eff) > 1e-15, v_sub / safe_eff, 0.0)
+        qs_new = np.clip(np.rint(q_float), -32, 31).astype(np.int16).reshape(m, k)
+        if orig_qs is not None:
+            # Preserve exact orig_qs on zero-scale blocks
+            zero_eff = np.broadcast_to(np.abs(eff) <= 1e-15, (n_blocks, 16, 16)).reshape(m, k)
+            qs_new = np.where(zero_eff, orig_qs, qs_new)
+        sc_out = sc_i8.reshape(m, k // 16)
+        d_out = d_f16.reshape(m, k // 256)
+
+        grown = int(np.sum((np.abs(sc_i8.astype(np.int16)) > sc_orig_abs)) + np.sum(np.abs(d_f16.astype(np.float64)) > d_orig_abs + 1e-15))
+        shrunk = int(np.sum((np.abs(sc_i8.astype(np.int16)) < sc_orig_abs)) + np.sum(np.abs(d_f16.astype(np.float64)) < d_orig_abs - 1e-15))
+        rec = self.decode_fp64(qs_new, sc_out, d_out)
+        nonfinite = int(np.sum(~np.isfinite(rec)))
+        rel_l2, max_abs = _error_metrics(vals, rec)
+        bit_exact = bool(
+            orig_qs is not None and grown == 0 and shrunk == 0
+            and np.array_equal(qs_new, orig_qs) and np.array_equal(sc_out, orig_sc) and np.array_equal(d_out, orig_d)
+        )
+        return qs_new, sc_out, d_out, CodecAuditResult(self.name, grown, shrunk, nonfinite, rel_l2, max_abs, bit_exact)
+
+
 def encode_gguf_tensor_bytes(
     type_name: str,
     new_arr: np.ndarray,
@@ -876,6 +1014,12 @@ def encode_gguf_tensor_bytes(
             absorption=absorption, seed=seed, subspace_u=subspace_u, subspace_v=subspace_v,
         )
         return codec4.pack_ggml_blocks(codes, hdrs), audit
+
+    if type_name == "Q6_K":
+        codec6 = GGUFQ6KCodec()
+        orig_q, orig_s, orig_d = codec6.unpack_ggml_blocks(orig_raw, shape)
+        qs, sc, d, audit = codec6.encode(arr64.reshape(shape), orig_s, orig_d, orig_qs=orig_q)
+        return codec6.pack_ggml_blocks(qs, sc, d), audit
 
     if type_name == "MXFP4":
         codecm = MXFP4Block32Codec()

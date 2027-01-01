@@ -14,6 +14,7 @@ from namtar.gears.gear4_gguf_cut import NamtarShardPatcher, prepare_isolated_wor
 from namtar.gears.gguf_writer import f32_tensor_entry, write_gguf_v3
 from namtar.math.codecs_gguf import (
     GGUFQ4KCodec,
+    GGUFQ6KCodec,
     GGUFQ80Codec,
     MXFP4Block32Codec,
     apply_namtar_diff,
@@ -80,6 +81,20 @@ def test_law_n5_q8_q4k_mxfp4_bf16_roundtrips_and_bilateral() -> None:
     cm_rt, sm_rt, am0 = mx4.encode(wm, sm, orig_codes=cm, absorption="nearest")
     assert am0.alpha0_bit_exact and am0.shrunk_blocks == 0
     assert np.array_equal(cm_rt[0, 16:32], cm[0, 16:32])
+
+    # Q6_K bit-exact roundtrip + preserve-or-grow scale invariant
+    q6 = GGUFQ6KCodec()
+    q6_qs = rng.integers(-32, 32, size=(16, 256), dtype=np.int16)
+    q6_sc = rng.integers(-40, 40, size=(16, 16), dtype=np.int8)
+    q6_sc[q6_sc == 0] = 5
+    q6_d = rng.uniform(0.0005, 0.002, size=(16, 1)).astype("<f2")
+    raw6 = q6.pack_ggml_blocks(q6_qs, q6_sc, q6_d)
+    u_qs, u_sc, u_d = q6.unpack_ggml_blocks(raw6, (16, 256))
+    assert np.array_equal(u_qs, q6_qs) and np.array_equal(u_sc, q6_sc) and np.array_equal(u_d, q6_d)
+    w6_0 = q6.decode_fp64(u_qs, u_sc, u_d)
+    e_qs, e_sc, e_d, a6 = q6.encode(w6_0, u_sc, u_d, orig_qs=u_qs)
+    assert a6.alpha0_bit_exact and a6.shrunk_blocks == 0 and a6.nonfinite_count == 0
+    assert q6.pack_ggml_blocks(e_qs, e_sc, e_d) == raw6
 
 
 def test_gear1_cvec_and_gear2_phase_pill(tmp_path: Path) -> None:

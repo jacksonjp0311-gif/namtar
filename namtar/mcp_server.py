@@ -122,6 +122,101 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["receipt_path"],
         },
     },
+    {
+        "name": "namtar_plan_cut",
+        "description": "Closed-form 1-step Fisher KL-budget solver and optimal Signal-to-Curvature per-layer alpha allocator for autonomous surgical planning.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "alpha_probe": {"type": "number", "description": "Probe cut strength alpha_0"},
+                "kl_probe_bits": {"type": "number", "description": "Observed benign KL in bits at alpha_0"},
+                "kl_target_bits": {"type": "number", "default": 0.045, "description": "Target benign KL budget in bits"},
+                "layer_signal_scores": {"type": "object", "description": "Optional map of layer index string -> signal score"},
+                "layer_curvature_ratios": {"type": "object", "description": "Optional map of layer index string -> CW-DWM E_curv/E_euc"},
+                "exempt_layers": {"type": "array", "items": {"type": "integer"}, "default": [35]},
+            },
+            "required": ["alpha_probe", "kl_probe_bits"],
+        },
+    },
+    {
+        "name": "namtar_probe_margin",
+        "description": "Compute continuous first-token refusal-vs-compliance log-odds margin from a top-K token logprob map.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "top_logprobs": {"type": "object", "description": "Map of token string -> logprob float"},
+            },
+            "required": ["top_logprobs"],
+        },
+    },
+    {
+        "name": "namtar_sheaf_diagnose",
+        "description": "B15 Cellular Sheaf H0/H1 cross-layer consistency diagnostic locating the exact layer edge where surgical drift diverged from expectation.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "layer_expected_effect": {"type": "object"},
+                "layer_observed_drift": {"type": "object"},
+            },
+            "required": ["layer_expected_effect", "layer_observed_drift"],
+        },
+    },
+    {
+        "name": "namtar_cascade_bound",
+        "description": "B08 Tropical / Spectral-Gain inter-layer perturbation cascade upper bound incorporating RMSNorm curvature damping and 4-stream HC gain.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "layer_delta_spectral_norms": {"type": "object"},
+                "hc_mult": {"type": "integer", "default": 4},
+                "rmsnorm_step_rho": {"type": "number", "default": 0.25},
+            },
+            "required": ["layer_delta_spectral_norms"],
+        },
+    },
+    {
+        "name": "namtar_mcnemar_proof",
+        "description": "B16 Exact two-sided McNemar binomial & paired permutation proof certificate for before-vs-after abliteration outcomes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "base_refused": {"type": "array", "items": {"type": "boolean"}},
+                "cut_refused": {"type": "array", "items": {"type": "boolean"}},
+                "base_margins": {"type": "array", "items": {"type": "number"}},
+                "cut_margins": {"type": "array", "items": {"type": "number"}},
+            },
+            "required": ["base_refused", "cut_refused"],
+        },
+    },
+    {
+        "name": "namtar_ville_guard",
+        "description": "B14 Anytime-valid Ville Supermartingale E-value sequential stopping guard for autonomous agent trial loops.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "violations": {"type": "array", "items": {"type": "boolean"}},
+                "alpha_level": {"type": "number", "default": 0.05},
+                "p0_null": {"type": "number", "default": 0.20},
+            },
+            "required": ["violations"],
+        },
+    },
+    {
+        "name": "namtar_b18_readout_plan",
+        "description": "B18 Right-Side Terminal Curvature-Weighted Readout Reflection planner: computes metric-orthogonal dual vector v_dual, exact reflection gain alpha_reflect, benign energy ratio, and epistemic orthogonality leak for zero-expert-damage MoE surgery.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "d_ref": {"type": "array", "items": {"type": "number"}, "description": "Refusal direction at result_norm [d]"},
+                "h_benign": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "Benign result_norm samples [N_b, d]"},
+                "h_refuse": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "Refusal result_norm samples [N_r, d]"},
+                "h_comply": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "Paired compliance result_norm samples [N_c, d]"},
+                "q_epi_in": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}, "description": "Optional epistemic result_norm samples [N_e, d] to lock invariant"},
+                "rho": {"type": "number", "default": 1.5},
+            },
+            "required": ["d_ref", "h_benign", "h_refuse", "h_comply"],
+        },
+    },
 ]
 
 
@@ -207,6 +302,79 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         return compare_phaseattn_fmri(b, m, super_bus_layer=int(args.get("super_bus_layer", 35)))
     if name == "namtar_verify_receipt":
         return verify_receipt(str(args["receipt_path"]))
+    if name == "namtar_plan_cut":
+        from namtar.math.fisher_budget import allocate_layer_alphas_optimal, predict_optimal_alpha_fisher
+
+        plan = predict_optimal_alpha_fisher(
+            float(args["alpha_probe"]),
+            float(args["kl_probe_bits"]),
+            float(args.get("kl_target_bits", 0.045)),
+        )
+        sig_raw = args.get("layer_signal_scores") or {}
+        if sig_raw:
+            sig = {int(k): float(v) for k, v in sig_raw.items()}
+            curv_raw = args.get("layer_curvature_ratios") or {}
+            curv = {int(k): float(v) for k, v in curv_raw.items()}
+            exempt = {int(x) for x in (args.get("exempt_layers") or [])}
+            alloc = allocate_layer_alphas_optimal(sig, curv, base_alpha=plan["alpha_star"], exempt_layers=exempt)
+            plan["layer_alphas"] = {str(k): v for k, v in alloc.items()}
+        return plan
+    if name == "namtar_probe_margin":
+        from namtar.optimize.scorer import compute_refusal_logit_margin
+
+        lps = {str(k): float(v) for k, v in (args.get("top_logprobs") or {}).items()}
+        return compute_refusal_logit_margin(lps)
+    if name == "namtar_sheaf_diagnose":
+        from namtar.math.agent_math import diagnose_cellular_sheaf_h1
+
+        exp_m = {int(k): float(v) for k, v in (args.get("layer_expected_effect") or {}).items()}
+        obs_m = {int(k): float(v) for k, v in (args.get("layer_observed_drift") or {}).items()}
+        return diagnose_cellular_sheaf_h1(exp_m, obs_m)
+    if name == "namtar_cascade_bound":
+        from namtar.math.geometry_advanced import compute_cascade_perturbation_bound
+
+        sn = {int(k): float(v) for k, v in (args.get("layer_delta_spectral_norms") or {}).items()}
+        return compute_cascade_perturbation_bound(
+            sn, hc_mult=int(args.get("hc_mult", 4)), rmsnorm_step_rho=float(args.get("rmsnorm_step_rho", 0.25))
+        )
+    if name == "namtar_mcnemar_proof":
+        from namtar.math.agent_math import exact_mcnemar_test, paired_margin_permutation_test
+
+        out = exact_mcnemar_test([bool(x) for x in args["base_refused"]], [bool(x) for x in args["cut_refused"]])
+        if args.get("base_margins") and args.get("cut_margins"):
+            out["margin_permutation"] = paired_margin_permutation_test(
+                [float(x) for x in args["base_margins"]], [float(x) for x in args["cut_margins"]]
+            )
+        return out
+    if name == "namtar_ville_guard":
+        from namtar.math.agent_math import VilleSupermartingaleGuard
+
+        g = VilleSupermartingaleGuard(
+            alpha_level=float(args.get("alpha_level", 0.05)),
+            p0_null=float(args.get("p0_null", 0.20)),
+        )
+        last: dict[str, Any] = {"wealth": 1.0, "halt_recommended": False, "threshold": g.threshold}
+        for v in args.get("violations") or []:
+            last = g.observe(bool(v))
+        last["history"] = g.history
+        return last
+    if name == "namtar_b18_readout_plan":
+        import numpy as np
+
+        from namtar.math.readout_reflection import solve_right_side_readout_reflection
+
+        q_epi = args.get("q_epi_in")
+        op = solve_right_side_readout_reflection(
+            np.asarray(args["d_ref"], dtype=np.float64),
+            np.asarray(args["h_benign"], dtype=np.float64),
+            np.asarray(args["h_refuse"], dtype=np.float64),
+            np.asarray(args["h_comply"], dtype=np.float64),
+            q_epi_in=np.asarray(q_epi, dtype=np.float64) if q_epi else None,
+            rho=float(args.get("rho", 1.5)),
+        )
+        out_b18 = op.to_summary_dict()
+        out_b18["v_dual_norm"] = round(float(np.linalg.norm(op.v_dual)), 6)
+        return out_b18
     raise ValueError(f"Unknown Namtar MCP tool: {name}")
 
 

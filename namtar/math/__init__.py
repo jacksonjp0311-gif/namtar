@@ -1,5 +1,18 @@
 """Namtar exact FP64 mathematics: Laws N2-N5 (deconfounding, protected basis, CW-DWM/ARA, quantized GGUF codecs)."""
 
+from namtar.math.agent_math import (
+    VilleSupermartingaleGuard,
+    audit_projection_transport,
+    diagnose_cellular_sheaf_h1,
+    exact_mcnemar_test,
+    paired_margin_permutation_test,
+    wasserstein_1d_exact,
+)
+from namtar.math.biconical import (
+    BiconicalDecomposition,
+    build_biconical_steering_vector,
+    decompose_policy_vs_epistemic,
+)
 from namtar.math.codecs_gguf import (
     CodecAuditResult,
     CodecError,
@@ -31,10 +44,22 @@ from namtar.math.deconfound import (
     compute_direction_ipr,
     compute_gcnr,
     extract_deconfounded_direction,
+    extract_paired_deconfounded_direction,
     fit_time_cell_axis,
     huber_mean_fp64,
     project_out_nuisance_axes,
     winsorize_activations,
+)
+from namtar.math.fisher_budget import (
+    allocate_layer_alphas_optimal,
+    compute_softmax_fisher_kl_bits,
+    predict_optimal_alpha_fisher,
+)
+from namtar.math.geometry_advanced import (
+    compute_bilevel_reinjection_cancellation,
+    compute_cascade_perturbation_bound,
+    detect_coherent_circuit_bands,
+    grassmann_principal_angles,
 )
 from namtar.math.protected_basis import (
     ProtectedSubspaceReport,
@@ -43,6 +68,8 @@ from namtar.math.protected_basis import (
     orth_basis_fp64,
     project_orthogonal_fp64,
 )
+from namtar.math.readout_reflection import ReadoutReflectionOperator, solve_right_side_readout_reflection
+from namtar.math.streaming_hessian import FrequentDirectionsHessian
 
 __all__ = [
     "BenignHessianAccumulator",

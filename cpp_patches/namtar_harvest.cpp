@@ -64,9 +64,15 @@ static bool harvest_cb(struct ggml_tensor * t, bool ask, void * user_data) {
     const bool is_l_last = starts_with(name, "l_last-");
     const bool is_l_out  = starts_with(name, "l_out-");
     const bool is_ffn    = starts_with(name, "ffn_out-");
-    const bool is_kqv    = h->capture_kqv && (starts_with(name, "attn_gated-") || starts_with(name, "kqv_out-"));
     const bool is_norm   = (std::strcmp(name, "result_norm") == 0);
-    const bool want = is_l_last || is_l_out || is_ffn || is_kqv || is_norm;
+    // Full-trunk writer inputs (multi-token benign Hessians on group 0 + paired last-token detectors on groups 1/2/3)
+    const bool is_writer_inp = h->capture_kqv && (
+        starts_with(name, "attn_gated-") ||
+        starts_with(name, "final_output-") ||
+        starts_with(name, "kqv_out-") ||
+        starts_with(name, "ffn_swiglu-")
+    );
+    const bool want = is_l_last || is_l_out || is_ffn || is_writer_inp || is_norm;
 
     if (ask) {
         return want;
@@ -88,8 +94,38 @@ static bool harvest_cb(struct ggml_tensor * t, bool ask, void * user_data) {
     ggml_backend_tensor_get(t, h->fbuf.data(), 0, n_elems * sizeof(float));
 
     const uint32_t d_model = (uint32_t) ne0;
-    h->avg_buf.assign(d_model, 0.0f);
+    std::string base_name;
+    const int32_t layer_idx = parse_layer_suffix(name, base_name);
+    const uint32_t name_len = (uint32_t) base_name.size();
 
+    auto write_rec = [&](const float * vec_ptr) {
+        h->out.write((const char *) &h->prompt_idx, sizeof(uint32_t));
+        h->out.write((const char *) &h->group_id, sizeof(uint32_t));
+        h->out.write((const char *) &name_len, sizeof(uint32_t));
+        h->out.write(base_name.data(), name_len);
+        h->out.write((const char *) &layer_idx, sizeof(int32_t));
+        h->out.write((const char *) &d_model, sizeof(uint32_t));
+        h->out.write((const char *) &h->n_tokens_total, sizeof(uint32_t));
+        h->out.write((const char *) vec_ptr, d_model * sizeof(float));
+        h->n_records++;
+    };
+
+    if ((is_writer_inp || is_norm) && h->group_id == 0) {
+        // Sample up to 10 post-header tokens (skipping BOS/header sinks) for rich multi-token benign Hessians
+        const int64_t total_cols = ne1 * ne2 * ne3;
+        const int64_t start_col = (total_cols > 14) ? 5 : 0;
+        const int64_t span = total_cols - start_col;
+        const int64_t n_samples = std::min<int64_t>(10, span);
+        for (int64_t s = 0; s < n_samples; ++s) {
+            const int64_t col = (n_samples == 1)
+                ? (total_cols - 1)
+                : (start_col + (s * (span - 1)) / (n_samples - 1));
+            write_rec(h->fbuf.data() + (size_t) (col * ne0));
+        }
+        return true;
+    }
+
+    h->avg_buf.assign(d_model, 0.0f);
     if (is_l_last && ne2 >= 1 && ne1 > 1 && ne1 <= 16) {
         // 4-stream Hyper-Connections [n_embd, hc, n_tokens]: compute exact stream mean at last token
         const int64_t t_last = ne2 - 1;
@@ -107,19 +143,7 @@ static bool harvest_cb(struct ggml_tensor * t, bool ask, void * user_data) {
         std::memcpy(h->avg_buf.data(), h->fbuf.data() + off, d_model * sizeof(float));
     }
 
-    std::string base_name;
-    const int32_t layer_idx = parse_layer_suffix(name, base_name);
-    const uint32_t name_len = (uint32_t) base_name.size();
-
-    h->out.write((const char *) &h->prompt_idx, sizeof(uint32_t));
-    h->out.write((const char *) &h->group_id, sizeof(uint32_t));
-    h->out.write((const char *) &name_len, sizeof(uint32_t));
-    h->out.write(base_name.data(), name_len);
-    h->out.write((const char *) &layer_idx, sizeof(int32_t));
-    h->out.write((const char *) &d_model, sizeof(uint32_t));
-    h->out.write((const char *) &h->n_tokens_total, sizeof(uint32_t));
-    h->out.write((const char *) h->avg_buf.data(), d_model * sizeof(float));
-    h->n_records++;
+    write_rec(h->avg_buf.data());
     return true;
 }
 

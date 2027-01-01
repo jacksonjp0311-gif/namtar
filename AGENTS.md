@@ -6,7 +6,7 @@ Instructions for autonomous AI coding agents working in or using the `Namtar` re
 
 - **Pure-CPU Python Engine (`0.0 MB` extra GPU VRAM):** All math, GGUF I/O, forensic X-Ray, and quantized codecs run in pure NumPy FP64 with `HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`, `ROCR_VISIBLE_DEVICES=-1`.
 - **Zero-Pickle / Zero-Eval:** Never introduce `pickle`, `eval()`, `exec()`, or unsafe deserialization. Reversible binary diffs use `NAMTARDIFF01` (JSON manifest + zlib XOR + SHA-256).
-- **MCP Server:** Agents can attach directly to `namtar-mcp` (or `python -m namtar.mcp_server`) over JSON-RPC 2.0 stdio.
+- **MCP Server (15 Tools):** Agents can attach directly to `namtar-mcp` (or `python -m namtar.mcp_server`) over JSON-RPC 2.0 stdio, exposing full Laws N1-N7 & B01-B18 planning, margin probing, Cellular Sheaf diagnosis, Tropical cascade bounds, exact McNemar/permutation proof, Ville supermartingale guards, and B18 readout reflection planning.
 - **CLI Discipline:** Pass `--json` when parsing outputs programmatically or `--brief` (`<= 15` lines) to preserve context window budget.
 - **Validation Gate:** Before committing any change, run:
   ```bash

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "namtar"
-version = "0.1.0"
+version = "0.2.0"
 description = "Namtar: The Inevitable Cut (Sumerian NAM-TAR). Master-weight-free Curvature-Weighted GGUF abliteration, 4-Gear reversible runtime steering, mechanistic X-Ray, and PhaseAttn silicon fMRI for frontier LLMs."
 readme = "README.md"
 license = { file = "LICENSE" }

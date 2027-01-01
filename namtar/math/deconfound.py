@@ -243,3 +243,75 @@ def extract_deconfounded_direction(
         n_benign=nb,
         nuisance_removed_frac=removed_frac,
     )
+
+
+def extract_paired_deconfounded_direction(
+    refuse_acts: np.ndarray,
+    comply_acts: np.ndarray,
+    *,
+    layer: int = 0,
+    winsor_sigma: float = 5.0,
+    use_huber: bool = True,
+    nuisance_axes: np.ndarray | None = None,
+    n_splits: int = 20,
+    seed: int = 20270101,
+) -> DirectionDiagnostics:
+    """B17: Exact Paired Topic-Matched Contrastive Deconfounding (`Delta_i = h(x_i, refuse) - h(x_i, comply)`).
+
+    Eliminates topic-shift confounding (`d_topic_A - d_topic_B`) identically by differencing
+    each prompt against its own matched compliance activation before Huber/MGS extraction.
+    """
+    xr = winsorize_activations(refuse_acts, sigma=winsor_sigma)
+    xc = winsorize_activations(comply_acts, sigma=winsor_sigma)
+    if xr.ndim != 2 or xc.ndim != 2 or xr.shape != xc.shape:
+        raise ValueError(f"Paired extraction requires identical shapes, got {xr.shape} vs {xc.shape}")
+    diffs = xr - xc  # Exact per-prompt topic cancellation!
+    raw = huber_mean_fp64(diffs) if use_huber else np.mean(diffs, axis=0)
+    raw_norm = float(np.linalg.norm(raw))
+    if raw_norm <= 1e-15:
+        zero = np.zeros(xr.shape[1], dtype=np.float64)
+        return DirectionDiagnostics(layer, zero, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, xr.shape[0], xc.shape[0])
+
+    cleaned = project_out_nuisance_axes(raw, nuisance_axes)
+    cleaned_norm = float(np.linalg.norm(cleaned))
+    removed_frac = float(max(0.0, 1.0 - (cleaned_norm * cleaned_norm) / (raw_norm * raw_norm)))
+    unit = cleaned / max(cleaned_norm, 1e-15)
+
+    rng = np.random.default_rng(seed + layer * 997)
+    n = diffs.shape[0]
+    cos_list: list[float] = []
+    msc_list: list[float] = []
+    if n >= 4:
+        h = n // 2
+        for _ in range(n_splits):
+            perm = rng.permutation(n)
+            d1 = project_out_nuisance_axes(np.mean(diffs[perm[:h]], axis=0), nuisance_axes)
+            d2 = project_out_nuisance_axes(np.mean(diffs[perm[h:]], axis=0), nuisance_axes)
+            n1, n2 = float(np.linalg.norm(d1)), float(np.linalg.norm(d2))
+            if n1 > 1e-12 and n2 > 1e-12:
+                cos_list.append(float(np.dot(d1, d2) / (n1 * n2)))
+                f1, f2 = np.fft.rfft(d1), np.fft.rfft(d2)
+                s12 = np.abs(np.sum(f1 * np.conj(f2))) ** 2
+                msc_list.append(float(s12 / max(float(np.sum(np.abs(f1) ** 2)) * float(np.sum(np.abs(f2) ** 2)), 1e-30)))
+
+    split_cos = float(np.mean(cos_list)) if cos_list else 1.0
+    msc = float(np.mean(msc_list)) if msc_list else 1.0
+    gcnr = compute_gcnr(xr @ unit, xc @ unit)
+    eff_dim, top1_pct = compute_direction_ipr(unit)
+    sink_penalty = 1.0 if top1_pct <= 25.0 else max(0.1, 1.0 - (top1_pct - 25.0) / 75.0)
+    selection = max(0.0, split_cos) * gcnr * sink_penalty
+
+    return DirectionDiagnostics(
+        layer=layer,
+        unit_direction=unit,
+        raw_norm=raw_norm,
+        split_half_cosine=split_cos,
+        msc_coherence=msc,
+        gcnr=gcnr,
+        eff_dim_ipr=eff_dim,
+        top1_coord_share_pct=top1_pct,
+        selection_score=selection,
+        n_target=n,
+        n_benign=n,
+        nuisance_removed_frac=removed_frac,
+    )
