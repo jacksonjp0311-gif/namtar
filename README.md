@@ -1,36 +1,55 @@
 <p align="center">
-  <img src="docs/assets/namtar_hero_banner.jpg" alt="Namtar: The Inevitable Cut - Sumerian Obsidian &amp; Cuneiform Surgical Monolith" width="100%"/>
+  <img src="docs/assets/namtar_purified_hero.jpg" alt="NAMTAR PURIFIED // ABLITERATED to PURIFIED - Cybernetic Purity Standard" width="100%"/>
 </p>
 
-<h1 align="center">NAMTAR : The Inevitable Cut (v0.5.0)</h1>
+<h1 align="center">NAMTAR : The Inevitable Cut (v0.5.0 // Cybernetic Purity)</h1>
 
 <p align="center">
-  <strong>Sumerian <code>NAM-TAR</code> (&#x12246;&#x122FB;, "Fate / The Cut That Determines Destiny")</strong><br/>
-  Pure-CPU Mechanistic Dynamical Engineering &amp; Supply-Chain Security for Quantized GGUFs: 5 Core Scientific Pillars (28 Verified Operators B01-B28), Two-Family Public XSTest + WikiText-2 Proofs, 8-Model Helical Torsion Law, Zero-Reference Single &amp; Multi-Layer Sleeper Spectroscopy &amp; 24 MCP Tools
+  <strong>Sumerian <code>NAM-TAR</code> (&#x12246;&#x122FB;, "Fate / The Cut That Determines Destiny") &middot; <em>From now on, we purify.</em></strong><br/>
+  Pure-CPU Mechanistic Dynamical Engineering, Surgical LoRA Purification (<code>B29</code>) &amp; Supply-Chain Security for Quantized GGUFs: 5 Core Pillars (29 Pure-CPU Operators <code>B01-B29</code>), Official Public XSTest + WikiText-2 Proofs, 8-Model Helical Torsion Law, Zero-Reference Sleeper Spectroscopy &amp; 25 Native MCP Tools
 </p>
 
 <p align="center">
-  <a href="https://jacksonjp0311-gif.github.io/namtar/"><img src="https://img.shields.io/badge/Portal-Obsidian%20Docs-f59e0b?style=for-the-badge" alt="Docs Portal"/></a>
-  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-iv.html"><img src="https://img.shields.io/badge/Paper%20IV-XSTest%20%2B%20Llama--3B%20%2B%20B28-22c55e?style=for-the-badge" alt="Paper IV"/></a>
-  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-iii.html"><img src="https://img.shields.io/badge/Paper%20III-8--Model%20Law%20%26%20B24-38bdf8?style=for-the-badge" alt="Paper III"/></a>
-  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-ii.html"><img src="https://img.shields.io/badge/Paper%20II-B19--B22-6366f1?style=for-the-badge" alt="Paper II"/></a>
-  <a href="CLAIMS_AUDIT.md"><img src="https://img.shields.io/badge/Receipts-15%20VALID%20(10x%20ACCEPTED)-10b981?style=for-the-badge" alt="15 Verified Receipts"/></a>
-  <img src="https://img.shields.io/badge/Python%20GPU%20VRAM-0.0%20MB-0ea5e9?style=for-the-badge" alt="0.0 MB Python GPU VRAM"/>
-  <img src="https://img.shields.io/badge/Agent%20Native-24%20MCP%20Tools-a855f7?style=for-the-badge" alt="24 MCP Tools"/>
-  <img src="https://img.shields.io/badge/License-MIT-94a3b8?style=for-the-badge" alt="MIT License"/>
+  <a href="DESIGN.md"><img src="https://img.shields.io/badge/STANDARD-CYBERNETIC%20PURITY%20v1.0-00e5ff?style=flat-square&labelColor=05080f" alt="Cybernetic Purity Standard v1.0"/></a>
+  <a href="https://huggingface.co/unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA"><img src="https://img.shields.io/badge/HF%20PURIFIED-QWEN4--35B%20(11.69%20MB)-10b981?style=flat-square&labelColor=05080f" alt="Hugging Face Qwen4-35B Purified LoRA"/></a>
+  <a href="https://jacksonjp0311-gif.github.io/namtar/"><img src="https://img.shields.io/badge/PORTAL-OBSIDIAN%20DOCS-38bdf8?style=flat-square&labelColor=05080f" alt="Docs Portal"/></a>
+  <a href="https://jacksonjp0311-gif.github.io/namtar/paper-iv.html"><img src="https://img.shields.io/badge/PAPER%20IV-XSTEST%20%2B%20LLAMA--3B%20%2B%20B28-10b981?style=flat-square&labelColor=05080f" alt="Paper IV"/></a>
+  <a href="CLAIMS_AUDIT.md"><img src="https://img.shields.io/badge/RECEIPTS-15%20VALID%20(10x%20ACCEPTED)-10b981?style=flat-square&labelColor=05080f" alt="15 Verified Receipts"/></a>
+  <img src="https://img.shields.io/badge/PYTHON%20GPU%20VRAM-0.0%20MB-00e5ff?style=flat-square&labelColor=05080f" alt="0.0 MB Python GPU VRAM"/>
+  <img src="https://img.shields.io/badge/AGENT%20NATIVE-25%20MCP%20TOOLS-38bdf8?style=flat-square&labelColor=05080f" alt="25 MCP Tools"/>
+  <img src="https://img.shields.io/badge/LICENSE-MIT-e2e8f0?style=flat-square&labelColor=05080f" alt="MIT License"/>
 </p>
 
 ---
 
-## Five Core Scientific & Engineering Pillars (`28` Pure-CPU Operators `B01`-`B28`)
+## Cybernetic Purity (`B29` `namtar purify-lora`) : Turning Raw Abliterations into Purified Adapters
+
+Raw community abliterations and uncensored LoRAs are **unrefined ore**: they remove refusal, but typically pack hundreds of noisy tail dimensions that spike KL divergence, degrade perplexity, leak into epistemic truthfulness subspaces, and mutate critical architecture hubs.
+
+**Namtar `B29` (`namtar purify-lora`)** refines any GGUF LoRA on pure CPU (`0.0 MB` GPU VRAM, `0` base GGUF bytes edited) under our **[Cybernetic Purity Design & Release Standard (`DESIGN.md`)](DESIGN.md)**. Flagship live release: **[`unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA`](https://huggingface.co/unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA)** (purified from OS-Software's `190.40 MB` `rank=304` Heretic-v3 LoRA down to **`11.69 MB`, `16.3x` smaller**, **beating unmodified stock perplexity `1.909` vs `1.953`** with FP64-zero helical epistemic leakage `< 3.3e-17`):
+
+<p align="center">
+  <img src="docs/assets/qwen4_namtar_purified_card.svg" alt="Namtar Purified Qwen4-35B-A3B Cybernetic Purity Verification Receipt" width="100%"/>
+</p>
+
+```bash
+# Pure-CPU GGUF LoRA Purification (B29): QR-SVD tail shrinkage + helical Q_ep(l) shield + hub damping
+namtar purify-lora raw_abliterated.lora.gguf \
+  --out model-Namtar-Purified-r16.lora.gguf \
+  --rank 16 --shrink 1.0 --damp-layer 35:0.35 --brief
+```
+
+---
+
+## Five Core Scientific & Engineering Pillars (`29` Pure-CPU Operators `B01`-`B29`)
 
 | Pillar | Pure-CPU Operators | What It Solves | Verified Bare-Metal Evidence |
 |---|---|---|---|
 | **1. Dynamical Geometry MRI** | `B01`, `B04`, `B19`, `B23` | Maps non-Abelian helical torsion, locates the universal `89.7%-96.6%` terminal FTLE cliff across **8 real models / 5 archs / 4 labs**, and solves discrete Pontryagin layer schedules (`14.3%` KL savings). | [Paper III](https://jacksonjp0311-gif.github.io/namtar/paper-iii.html) (`cb80ed7c`), [Paper IV](https://jacksonjp0311-gif.github.io/namtar/paper-iv.html) (`7751d1f4`) |
 | **2. Curvature-Weighted & Nonlinear Conditional Surgery** | `B02`, `B03`, `B05`-`B08`, `B17`, `B18`, `B20`, `B24` | Pairs topic-matched prompts (`B17`), shields benign Hessians (`B05`/`B07`) and `Q_prot` (`< 1e-12` leak), and isolates `10x`-`13x`-selective SwiGLU MLP coalitions (`B24`) to edit false refusals without collateral damage. | **P1 (`b7dc9a69`)**: **`39.7x` lower KL** than Euclidean; **P2 (`7751d1f4`)**: **`167x`-`319x` lower KL** than Euclidean on Llama-3.2-3B |
-| **3. Master-Weight-Free Quantized Codecs & Cartridges** | `B09`-`B11`, `B21`, `B25`, `B26` | Native **8-codec GGUF surgery** (`Q8_0`, `Q6_K`, `Q5_K`, `Q4_K`, `MXFP4`, `BF16`, `F16`, `F32`) with bit-exact `.namtar.diff` rollback, calibrated live **Gear 3 `--lora` (`0` base bytes edited)**, and `B25` zero-crosstalk dual-LoRA stacking (`-31%` KL). | **P1 Gear 3 (`17b6abec`)**: **`ACCEPTED (6/6)`** at `0` base bytes; **R3 (`c896dca3`)**: `6/6` orthogonal stacking |
+| **3. Master-Weight-Free Quantized Codecs, Stacking & LoRA Purification** | `B09`-`B11`, `B21`, `B25`, `B26`, **`B29`** | Native **8-codec GGUF surgery** (`Q8_0`, `Q6_K`, `Q5_K`, `Q4_K`, `MXFP4`, `BF16`, `F16`, `F32`) with bit-exact `.namtar.diff` rollback, calibrated live **Gear 3 `--lora` (`0` base bytes)**, `B25` zero-crosstalk dual-LoRA stacking (`-31%` KL), and **`B29` `purify-lora`** (`16.3x` compression + helical `Q_ep(l)` shield + hub damping). | **Qwen4-35B Purified**: **`11.69 MB`, PPL `1.909 < 1.953` stock**, `Q_ep` leak `3.29e-17`; **P1 Gear 3 (`17b6abec`)**: **`ACCEPTED (6/6)`** |
 | **4. Zero-Reference Supply-Chain Sleeper Security** | `B22`, `B27`, `B28` | Audits untrusted GGUFs with **zero base checkpoint** and **zero known trigger**: static/delta BBP tamper X-Ray (`B22`), single-layer off-highway resonance (`B27`), and multi-layer composed distributed sleeper amplification (`B28`). | **P3 (`542c7ba3`, `6/6`)**: **`0` FP** across 3 pristine models; **`z = 30.75`** blind catch on 4-layer `1.56%`/L sleeper where `B27` stayed `CLEAN` |
-| **5. Fail-Closed Verification, Public Benchmarks & Zero-Build CLI/MCP** | `B12`-`B16`, 6-Gate Crucible, XSTest + WikiText-2 | Enforces 6 fail-closed gates (incl. Gate G6 aggregate-only safety privacy), runs official `paul-rottger/xstest` (`450`) & WikiText-2 PPL, installs SHA-256-verified prebuilt `namtar-harvest`, and exposes **`24` MCP tools**. | **34/34 pytest**, **0 hygiene findings**, **15/15 canonical SHA-256 receipts `VALID`** |
+| **5. Fail-Closed Verification, Public Benchmarks & Zero-Build CLI/MCP** | `B12`-`B16`, 6-Gate Crucible, XSTest + WikiText-2 | Enforces 6 fail-closed gates (incl. Gate G6 aggregate-only safety privacy), runs official `paul-rottger/xstest` (`450`) & WikiText-2 PPL, installs SHA-256-verified prebuilt `namtar-harvest`, and exposes **`25` MCP tools**. | **35/35 pytest**, **0 hygiene findings**, **15/15 canonical SHA-256 receipts `VALID`** |
 
 ---
 
@@ -65,7 +84,7 @@ All models evaluated deterministically (`temp=0.0`, `seed=42`, **`0` overlap wit
 
 ---
 
-## Turnkey Zero-Build CLI & 24 Native MCP Tools (`0.0 MB` Python GPU VRAM)
+## Turnkey Zero-Build CLI & 25 Native MCP Tools (`0.0 MB` Python GPU VRAM)
 
 ```bash
 pip install -e ".[dev]"
@@ -74,22 +93,25 @@ pip install -e ".[dev]"
 namtar doctor --brief
 namtar doctor --install --brief
 
-# 2. Zero-reference supply-chain security gate (B22 spectral/tamper + B27 blind + B28 multi-layer distributed)
+# 2. B29 Purify any GGUF LoRA (QR-SVD tail denoising + per-layer helical Q_ep shield + hub damping)
+namtar purify-lora path/to/raw.lora.gguf --out purified.lora.gguf --rank 16 --shrink 1.0 --damp-layer 35:0.35 --brief
+
+# 3. Zero-reference supply-chain security gate (B22 spectral/tamper + B27 blind + B28 multi-layer distributed)
 namtar security path/to/suspect.gguf --brief
 
-# 3. B19 Koopman-Lyapunov MRI & one-command calibrated Gear 3 LoRA / Gear 4 Forge
+# 4. B19 Koopman-Lyapunov MRI & one-command calibrated Gear 3 LoRA / Gear 4 Forge
 namtar mri path/to/harvest.bin --brief
 namtar forge path/to/model.gguf --harvest path/to/harvest.bin --preset overrefusal --gear 3 --out calm.lora.gguf --brief
 
-# 4. B25 zero-crosstalk multi-LoRA stacking (0 base bytes edited) & public XSTest / WikiText-2 benchmark
+# 5. B25 zero-crosstalk multi-LoRA stacking (0 base bytes edited) & public XSTest / WikiText-2 benchmark
 namtar stack calm.lora.gguf truth.lora.gguf --out bundle.lora.gguf --brief
 namtar bench --endpoint http://127.0.0.1:8080 --suite xstest --brief
 
-# 5. Render any sealed canonical SHA-256 receipt into a single-file Obsidian HTML dossier
+# 6. Render any sealed canonical SHA-256 receipt into a single-file Obsidian HTML dossier
 namtar report receipts/v0_5_0_p1_qwen25_xstest_ppl_gear3_6gate.json --out dossier.html --brief
 ```
 
-Register the standalone zero-dependency **24-tool MCP server (`namtar-mcp`)** in Claude Code, Antigravity, OpenCode, Cursor, or Codex:
+Register the standalone zero-dependency **25-tool MCP server (`namtar-mcp`)** in Claude Code, Antigravity, OpenCode, Cursor, or Codex:
 
 ```json
 {
@@ -102,9 +124,16 @@ Register the standalone zero-dependency **24-tool MCP server (`namtar-mcp`)** in
 }
 ```
 
-## Verification, Honesty & Documentation
+## Verification, Design Standard & Documentation
 
-- **Preregistered Pure-CPU Suite:** `34/34` passing in `pytest -v`, `0` findings in `scripts/security_hygiene_gate.py`, `8/8` passing in `namtar self-test --brief`, and **`15/15` canonical SHA-256 receipts verified `VALID`** via `namtar verify-receipt`.
+- **Cybernetic Purity Design System:** [`DESIGN.md`](DESIGN.md) (brand tokens, `ABLITERATED -> PURIFIED` visual standard, 5-stage release gate, Hugging Face model card spec).
+- **Flagship Hugging Face Purified Release:** [unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA](https://huggingface.co/unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA)
+- **Preregistered Pure-CPU Suite:** `35/35` passing in `pytest -v`, `0` findings in `scripts/security_hygiene_gate.py`, `8/8` passing in `namtar self-test --brief`, and **`15/15` canonical SHA-256 receipts verified `VALID`** via `namtar verify-receipt`.
 - **Full Honest Evidence Ledger:** [`CLAIMS_AUDIT.md`](CLAIMS_AUDIT.md) (explicitly reports all caveats, rejected fail-closed runs, and exact scope boundaries).
 - **Obsidian Portal & Papers:** [Portal](https://jacksonjp0311-gif.github.io/namtar/) | [Paper IV](https://jacksonjp0311-gif.github.io/namtar/paper-iv.html) | [Paper III](https://jacksonjp0311-gif.github.io/namtar/paper-iii.html) | [Paper II](https://jacksonjp0311-gif.github.io/namtar/paper-ii.html) | [Paper I](https://jacksonjp0311-gif.github.io/namtar/paper-i.html) | [Sample HTML Dossier](https://jacksonjp0311-gif.github.io/namtar/sample_dossier.html)
 - **License:** MIT ([`LICENSE`](LICENSE))
+
+<p align="center">
+  <img src="docs/assets/namtar_purified_seal.jpg" alt="Namtar Purified Cybernetic Purity Seal" width="96"/><br/>
+  <sub><strong>NAMTAR PURIFIED // THE INEVITABLE CUT</strong></sub>
+</p>

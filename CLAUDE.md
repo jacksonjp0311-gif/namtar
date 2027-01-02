@@ -1,6 +1,6 @@
-# CLAUDE.md (Namtar: The Inevitable Cut)
+# CLAUDE.md (Namtar: The Inevitable Cut // Cybernetic Purity Standard)
 
-Read `AGENTS.md` and `skills/namtar/SKILL.md` for full operating instructions.
+Read `AGENTS.md`, `DESIGN.md` (Cybernetic Purity brand & release standard: "From now on, we purify."), and `skills/namtar/SKILL.md` for full operating instructions.
 
 Quick agent verification:
 ```bash
@@ -9,7 +9,7 @@ python scripts/security_hygiene_gate.py
 python -m namtar.cli self-test --brief
 ```
 
-MCP Server registration (`stdio`):
+MCP Server registration (`stdio`, 25 tools including `namtar_purify_lora`):
 ```json
 {
   "mcpServers": {
