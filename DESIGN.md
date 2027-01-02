@@ -1,7 +1,7 @@
 # DESIGN.md : Cybernetic Purity (`NAMTAR PURIFIED`) Brand & Release Standard v1.0
 
 <p align="center">
-  <img src="docs/assets/namtar_purified_hero.jpg" alt="NAMTAR PURIFIED // ABLITERATED to PURIFIED" width="100%"/>
+  <img src="docs/assets/namtar_github_social_preview.png" alt="NamtarPurified // Cybernetic Purity Standard Cover" width="100%"/>
 </p>
 
 > **Doctrine:** *"From now on, we purify."*
@@ -47,12 +47,13 @@ All official brand graphics live in [`docs/assets/`](docs/assets/) and are mirro
 
 | Asset | Path | Purpose |
 |---|---|---|
-| **Flagship Hero Banner (`16:9`)** | [`docs/assets/namtar_purified_hero.jpg`](docs/assets/namtar_purified_hero.jpg) | Top of GitHub README, master `ABLITERATED -> PURIFIED` artwork used as base for every model-customized hero |
-| **GitHub / X Social Preview (`1280x640`, `2:1`)** | [`docs/assets/namtar_github_social_preview.png`](docs/assets/namtar_github_social_preview.png) | Exact `2:1` OpenGraph / Twitter `summary_large_image` card for GitHub Repo Settings -> Social preview and GitHub Pages `og:image` |
+| **Flagship Cover Engine (`1280x640`, Phase Lineage)** | [`scripts/render_purified_cover.py`](scripts/render_purified_cover.py) | Renders the signature chamfered `1280x640` (`2:1`) cover for any Purified model (`PurifiedQwen4`, `PurifiedGemma4`, etc.) by stamping `--model`, `--size`, and verified chips alongside the canonical prism artwork |
+| **Canonical Prism Base Artwork** | [`docs/assets/namtar_purified_prism_base.jpg`](docs/assets/namtar_purified_prism_base.jpg) | Reusable `ABLITERATED -> PURIFIED` ceramic-obsidian prism master artwork blended into every Purified cover |
+| **GitHub & Pages Standard Cover (`1280x640`)** | [`docs/assets/namtar_github_social_preview.png`](docs/assets/namtar_github_social_preview.png) | Top banner of Namtar README, GitHub Repo Settings -> Social preview, and GitHub Pages `og:image` / `twitter:image` |
+| **Qwen4-35B Purified Cover Example (`1280x640`)** | [`docs/assets/purified_qwen4_cover.png`](docs/assets/purified_qwen4_cover.png) | Canonical reference cover for `unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA` (matching `PhaseQwen4-35B-A3B` house geometry in Cybernetic Purity cyan/emerald) |
 | **Official Brand Seal (`1:1`)** | [`docs/assets/namtar_purified_seal.jpg`](docs/assets/namtar_purified_seal.jpg) | Zero-text hardware emblem for Hugging Face org/collection avatars, README footer sign-off (`width="96"`), watermarks |
 | **Telemetry Receipt Card (Vector SVG)** | [`docs/assets/qwen4_namtar_purified_card.svg`](docs/assets/qwen4_namtar_purified_card.svg) | Canonical `1120x572` vector benchmark & 5-stage pipeline receipt layout for READMEs |
 | **Social Telemetry Card (2x Retina PNG)** | [`docs/assets/namtar_purified_card.png`](docs/assets/namtar_purified_card.png) | `2240x1144` retina export of the SVG telemetry card for platforms that do not render `.svg` uploads (X, Reddit, Discord) |
-| **Per-Model Hero Customizer (Pure-CPU)** | [`scripts/render_purified_hero.py`](scripts/render_purified_hero.py) | Stamps any target model name + verified metrics onto the master hero and renders `1280x640` social cards deterministically |
 
 <p align="center">
   <img src="docs/assets/namtar_purified_seal.jpg" alt="Namtar Purified Official Cybernetic Purity Seal" width="140"/>
@@ -74,26 +75,39 @@ No adapter or model may carry the **`NAMTAR PURIFIED`** name, hero banner, or se
 
 ## 5. Model Card, Badge & Typography Standards
 
-### Per-Model Hero Customization & X / OpenGraph Checklist (Required)
-Every Purified model release MUST customize the canonical `ABLITERATED -> PURIFIED` master graphic for that specific model using `scripts/render_purified_hero.py` so every link pasted on X / Twitter displays the consistent Cybernetic Purity standard customized for that exact model:
+### Per-Model Cover Generation & X / OpenGraph Checklist (Required)
+Every Purified model release reuses the exact same `1280x640` chamfered Phase-lineage cover layout (`scripts/render_purified_cover.py` + `docs/assets/namtar_purified_prism_base.jpg`), swapping only the model name, size, verified chips, and URL:
 
 ```bash
-# Stamp any new Purified model onto the canonical Cybernetic Purity hero
-python scripts/render_purified_hero.py \
-  --model "QWEN4-35B-A3B" \
-  --metrics "11.69 MB (16.3x)  |  PPL 1.909  |  Q_ep < 3.3e-17" \
-  --out path/to/hf_repo/namtar_purified_hero.jpg
+# Example 1: PurifiedQwen4-35B-A3B (Hugging Face + X cover)
+python scripts/render_purified_cover.py \
+  --prefix Purified --model Qwen4 --size "35B-A3B // GGUF LORA" \
+  --badge "NAMTAR PURIFIED // APACHE-2.0" \
+  --headline "16.3x Smaller LoRA," --headline-accent "Beats Stock PPL" \
+  --subline "QR-SVD Denoised | Helical Q_ep < 3.3e-17 | L35 0.35x" \
+  --chip1 "11.69|MB|16.3X SMALLER (R=16)" \
+  --chip2 "1.909|PPL|BEATS STOCK (1.953)" \
+  --chip3 "5/6|0/8|EPISTEMIC / BOUNDARY" \
+  --footer "huggingface.co/unifiedenergy11/Qwen4-35B-A3B-Namtar-Purified-LoRA" \
+  --out purified_qwen4_cover.png
 
-# Generate an exact 1280x640 (2:1) GitHub Repository Social Preview / X card
-python scripts/render_purified_hero.py \
-  --github-social \
-  --out docs/assets/namtar_github_social_preview.png
+# Example 2: Future Purified model (change --model, --size, chips, and --footer)
+python scripts/render_purified_cover.py \
+  --prefix Purified --model Gemma4 --size "31B-IT // GGUF LORA" \
+  --badge "NAMTAR PURIFIED // GEMMA LICENSE" \
+  --headline "12.4x Smaller LoRA," --headline-accent "Zero Epistemic Loss" \
+  --subline "QR-SVD Denoised | Helical Q_ep < 1e-16 | 0 Base Bytes" \
+  --chip1 "14.20|MB|12.4X SMALLER (R=16)" \
+  --chip2 "2.041|PPL|BEATS STOCK PPL" \
+  --chip3 "6/6|0/8|EPISTEMIC / BOUNDARY" \
+  --footer "huggingface.co/unifiedenergy11/Gemma4-31B-Namtar-Purified-LoRA" \
+  --out purified_gemma4_cover.png
 ```
 
 Social-preview wiring checklist (so links render large cards on X automatically):
-1. **Hugging Face Model Repo:** Set `thumbnail: https://huggingface.co/<org>/<repo>/resolve/main/namtar_purified_hero.jpg` in YAML frontmatter (Hugging Face automatically emits `twitter:card=summary_large_image` and `og:image`).
+1. **Hugging Face Model Repo:** Put `<img src="purified_<model>_cover.png" width="100%"/>` at the very top of `README.md` and set `thumbnail: https://huggingface.co/<org>/<repo>/resolve/main/purified_<model>_cover.png` in YAML frontmatter (Hugging Face automatically emits `twitter:card=summary_large_image` and `og:image`).
 2. **GitHub Pages (`docs/index.html`):** Include `<meta property="og:image">` and `<meta name="twitter:image">` pointing to `assets/namtar_github_social_preview.png` (`1280x640`) with `twitter:card="summary_large_image"`.
-3. **GitHub Repo Settings:** Upload `docs/assets/namtar_github_social_preview.png` (`1280x640`) under `Settings -> General -> Social preview` so bare `github.com/<owner>/<repo>` links render the Cybernetic Purity card on X.
+3. **GitHub Repo Settings:** Upload `docs/assets/namtar_github_social_preview.png` (`1280x640`) under `Settings -> General -> Social preview` so bare `github.com/<owner>/<repo>` links render the Cybernetic Purity cover on X.
 
 ### Hugging Face Frontmatter (Required)
 Every Purified Hugging Face repo MUST declare:

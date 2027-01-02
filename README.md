@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/namtar_purified_hero.jpg" alt="NAMTAR PURIFIED // ABLITERATED to PURIFIED - Cybernetic Purity Standard" width="100%"/>
+  <img src="docs/assets/namtar_github_social_preview.png" alt="NamtarPurified // Cybernetic Purity Standard Cover Art" width="100%"/>
 </p>
 
 <h1 align="center">NAMTAR : The Inevitable Cut (v0.5.0 // Cybernetic Purity)</h1>
