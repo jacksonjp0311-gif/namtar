@@ -4,7 +4,7 @@ Instructions for autonomous AI coding agents working in or using the `Namtar` re
 
 ## Brand & Purification Doctrine
 
-- **From Now On, We Purify:** Read [`DESIGN.md`](DESIGN.md) before creating or editing any README, model card, SVG telemetry card, HTML dossier, or Hugging Face release. All releases under **Namtar Purified** follow the **Cybernetic Purity Standard v1.0** (`docs/assets/namtar_purified_hero.jpg`, `docs/assets/namtar_purified_seal.jpg`, 5-stage refinery gate, `0` base bytes edited, SHA-256 sealed receipts).
+- **From Now On, We Purify (`Strip the noise. Shield the truth. Purify the weights.`):** Read [`DESIGN.md`](DESIGN.md) before creating or editing any README, model card, SVG telemetry card, HTML dossier, or Hugging Face release. All releases under **Namtar Purified** follow the **Cybernetic Purity Standard v1.0** (`docs/assets/namtar_purified_prism_base.jpg`, `scripts/render_purified_cover.py`, `docs/assets/namtar_purified_seal.jpg`, 5-stage refinery gate, `0` base bytes edited, SHA-256 sealed receipts).
 
 ## Architecture & Purity Laws
 

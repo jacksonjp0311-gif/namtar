@@ -5,6 +5,7 @@
 </p>
 
 > **Doctrine:** *"From now on, we purify."*
+> **Official Slogan:** **Strip the noise. Shield the truth. Purify the weights.**
 > Raw community abliterations, uncensored fine-tunes, and unverified weight diffs are **unrefined ore**. Every adapter, release card, visual artifact, and documentation surface published under **Namtar** and **Namtar Purified** follows this single, cohesive **Cybernetic Purity** design and verification standard.
 
 ---

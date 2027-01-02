@@ -5,7 +5,7 @@
 <h1 align="center">NAMTAR : The Inevitable Cut (v0.5.0 // Cybernetic Purity)</h1>
 
 <p align="center">
-  <strong>Sumerian <code>NAM-TAR</code> (&#x12246;&#x122FB;, "Fate / The Cut That Determines Destiny") &middot; <em>From now on, we purify.</em></strong><br/>
+  <strong>Sumerian <code>NAM-TAR</code> (&#x12246;&#x122FB;, "Fate / The Cut That Determines Destiny") &middot; <em>Strip the noise. Shield the truth. Purify the weights.</em></strong><br/>
   Pure-CPU Mechanistic Dynamical Engineering, Surgical LoRA Purification (<code>B29</code>) &amp; Supply-Chain Security for Quantized GGUFs: 5 Core Pillars (29 Pure-CPU Operators <code>B01-B29</code>), Official Public XSTest + WikiText-2 Proofs, 8-Model Helical Torsion Law, Zero-Reference Sleeper Spectroscopy &amp; 25 Native MCP Tools
 </p>
 
@@ -135,5 +135,5 @@ Register the standalone zero-dependency **25-tool MCP server (`namtar-mcp`)** in
 
 <p align="center">
   <img src="docs/assets/namtar_purified_seal.jpg" alt="Namtar Purified Cybernetic Purity Seal" width="96"/><br/>
-  <sub><strong>NAMTAR PURIFIED // THE INEVITABLE CUT</strong></sub>
+  <sub><strong>NAMTAR PURIFIED // STRIP THE NOISE. SHIELD THE TRUTH. PURIFY THE WEIGHTS.</strong></sub>
 </p>
