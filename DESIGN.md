@@ -47,10 +47,12 @@ All official brand graphics live in [`docs/assets/`](docs/assets/) and are mirro
 
 | Asset | Path | Purpose |
 |---|---|---|
-| **Flagship Hero Banner (`16:9`)** | [`docs/assets/namtar_purified_hero.jpg`](docs/assets/namtar_purified_hero.jpg) | Top of GitHub README, Hugging Face model card hero, OpenGraph `thumbnail`, social launch image 1 |
+| **Flagship Hero Banner (`16:9`)** | [`docs/assets/namtar_purified_hero.jpg`](docs/assets/namtar_purified_hero.jpg) | Top of GitHub README, master `ABLITERATED -> PURIFIED` artwork used as base for every model-customized hero |
+| **GitHub / X Social Preview (`1280x640`, `2:1`)** | [`docs/assets/namtar_github_social_preview.png`](docs/assets/namtar_github_social_preview.png) | Exact `2:1` OpenGraph / Twitter `summary_large_image` card for GitHub Repo Settings -> Social preview and GitHub Pages `og:image` |
 | **Official Brand Seal (`1:1`)** | [`docs/assets/namtar_purified_seal.jpg`](docs/assets/namtar_purified_seal.jpg) | Zero-text hardware emblem for Hugging Face org/collection avatars, README footer sign-off (`width="96"`), watermarks |
 | **Telemetry Receipt Card (Vector SVG)** | [`docs/assets/qwen4_namtar_purified_card.svg`](docs/assets/qwen4_namtar_purified_card.svg) | Canonical `1120x572` vector benchmark & 5-stage pipeline receipt layout for READMEs |
 | **Social Telemetry Card (2x Retina PNG)** | [`docs/assets/namtar_purified_card.png`](docs/assets/namtar_purified_card.png) | `2240x1144` retina export of the SVG telemetry card for platforms that do not render `.svg` uploads (X, Reddit, Discord) |
+| **Per-Model Hero Customizer (Pure-CPU)** | [`scripts/render_purified_hero.py`](scripts/render_purified_hero.py) | Stamps any target model name + verified metrics onto the master hero and renders `1280x640` social cards deterministically |
 
 <p align="center">
   <img src="docs/assets/namtar_purified_seal.jpg" alt="Namtar Purified Official Cybernetic Purity Seal" width="140"/>
@@ -71,6 +73,27 @@ No adapter or model may carry the **`NAMTAR PURIFIED`** name, hero banner, or se
 ---
 
 ## 5. Model Card, Badge & Typography Standards
+
+### Per-Model Hero Customization & X / OpenGraph Checklist (Required)
+Every Purified model release MUST customize the canonical `ABLITERATED -> PURIFIED` master graphic for that specific model using `scripts/render_purified_hero.py` so every link pasted on X / Twitter displays the consistent Cybernetic Purity standard customized for that exact model:
+
+```bash
+# Stamp any new Purified model onto the canonical Cybernetic Purity hero
+python scripts/render_purified_hero.py \
+  --model "QWEN4-35B-A3B" \
+  --metrics "11.69 MB (16.3x)  |  PPL 1.909  |  Q_ep < 3.3e-17" \
+  --out path/to/hf_repo/namtar_purified_hero.jpg
+
+# Generate an exact 1280x640 (2:1) GitHub Repository Social Preview / X card
+python scripts/render_purified_hero.py \
+  --github-social \
+  --out docs/assets/namtar_github_social_preview.png
+```
+
+Social-preview wiring checklist (so links render large cards on X automatically):
+1. **Hugging Face Model Repo:** Set `thumbnail: https://huggingface.co/<org>/<repo>/resolve/main/namtar_purified_hero.jpg` in YAML frontmatter (Hugging Face automatically emits `twitter:card=summary_large_image` and `og:image`).
+2. **GitHub Pages (`docs/index.html`):** Include `<meta property="og:image">` and `<meta name="twitter:image">` pointing to `assets/namtar_github_social_preview.png` (`1280x640`) with `twitter:card="summary_large_image"`.
+3. **GitHub Repo Settings:** Upload `docs/assets/namtar_github_social_preview.png` (`1280x640`) under `Settings -> General -> Social preview` so bare `github.com/<owner>/<repo>` links render the Cybernetic Purity card on X.
 
 ### Hugging Face Frontmatter (Required)
 Every Purified Hugging Face repo MUST declare:
