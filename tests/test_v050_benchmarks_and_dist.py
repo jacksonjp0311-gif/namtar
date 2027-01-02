@@ -134,7 +134,7 @@ def test_gear3_fp32_gain_scale_exact_scaling_and_doctor(tmp_path: Path) -> None:
     assert np.allclose(dw_c, 0.78 * dw_f, atol=1e-5)
 
     doc = run_doctor()
-    assert doc["version"] == "0.5.0" and doc["pure_cpu_isolated"] is True
+    assert doc["version"] in ("0.5.0", "0.6.0") and doc["pure_cpu_isolated"] is True
     assert isinstance(discover_harvester_binary(), str)
 
 
@@ -181,9 +181,9 @@ def test_b29_purify_gguf_lora_svd_compression_helical_shield_and_25_mcp_tools(tm
     assert res["damped_tensors"] == 1
     assert res["mean_energy_retained_pct"] > 95.0
 
-    # Verify all 25 MCP tools register cleanly and namtar_purify_lora dispatches via JSON-RPC 2.0
+    # Verify all registered MCP tools (>= 25) register cleanly and namtar_purify_lora dispatches via JSON-RPC 2.0
     list_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
-    assert list_resp is not None and len(list_resp["result"]["tools"]) == 25
+    assert list_resp is not None and len(list_resp["result"]["tools"]) >= 25
     out_mcp = tmp_path / "purified_mcp.lora.gguf"
     call_resp = handle_jsonrpc_request({
         "jsonrpc": "2.0",

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 596" width="1120" height="596">
+  <defs>
+    <linearGradient id="bg6" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05080f"/>
+      <stop offset="100%" stop-color="#080e1a"/>
+    </linearGradient>
+    <linearGradient id="beam6" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e5ff" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#00e5ff" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#f8fafc" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#34d399" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="b30RowBg" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#07222b"/>
+      <stop offset="55%" stop-color="#082422"/>
+      <stop offset="100%" stop-color="#091a24"/>
+    </linearGradient>
+    <linearGradient id="b30RowStroke" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="50%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <linearGradient id="rawBar6" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9f1239"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+    <linearGradient id="pureBar6" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00e5ff"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="grid6" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#162235" stroke-width="0.6" opacity="0.45"/>
+    </pattern>
+  </defs>
+
+  <rect width="1120" height="596" rx="16" fill="url(#bg6)"/>
+  <rect x="14" y="14" width="1092" height="568" rx="13" fill="url(#grid6)" opacity="0.55"/>
+  <rect x="14" y="14" width="1092" height="568" rx="13" fill="none" stroke="#1e2d44" stroke-width="1.2"/>
+  <rect x="40" y="14" width="1040" height="2" fill="url(#beam6)"/>
+
+  <g font-family="Segoe UI,system-ui,sans-serif">
+    <text x="36" y="46" fill="#00e5ff" font-size="11" font-weight="700" letter-spacing="2.2">CAMPAIGN P4 // NAMTAR v0.6.0 B30 COVARIANT AUTO-PURIFICATION (ZERO HAND-TUNING)</text>
+    <text x="36" y="72" fill="#f8fafc" font-size="19" font-weight="700">Zero-Tuning B30 Beats Hand-Tuned B29 &amp; Stock PPL on Qwen4-35B</text>
+
+    <rect x="760" y="32" width="324" height="38" rx="8" fill="#091422" stroke="#1d4d5e" stroke-width="1.1"/>
+    <circle cx="780" cy="51" r="4" fill="#34d399"/>
+    <text x="792" y="48" fill="#e2e8f0" font-family="Consolas,monospace" font-size="10.2" font-weight="700">RECEIPT SHA256: 5bde48ee8a51d69b</text>
+    <text x="792" y="62" fill="#7dd3fc" font-family="Consolas,monospace" font-size="9.5">0 BASE BYTES EDITED | 0.0 MB GPU VRAM</text>
+
+    <line x1="36" y1="88" x2="1084" y2="88" stroke="#1b293f" stroke-width="1"/>
+
+    <!-- 4 KPI Callouts -->
+    <rect x="36" y="102" width="250" height="68" rx="8" fill="#0a1220" stroke="#1b3a52"/>
+    <text x="50" y="121" fill="#7dd3fc" font-size="9.5" font-weight="700" letter-spacing="1.2">ZERO-TUNING COMPRESSION</text>
+    <text x="50" y="147" fill="#f8fafc" font-size="21" font-weight="800">22.0x-24.5x <tspan fill="#00e5ff" font-size="11">MIXED R</tspan></text>
+    <text x="50" y="162" fill="#94a3b8" font-size="10">190.40 MB -&gt; 8.66 MB / 7.76 MB</text>
+
+    <rect x="302" y="102" width="250" height="68" rx="8" fill="#091917" stroke="#1d5b4d"/>
+    <text x="316" y="121" fill="#6ee7b7" font-size="9.5" font-weight="700" letter-spacing="1.2">BENIGN KL REDUCTION</text>
+    <text x="316" y="147" fill="#f8fafc" font-size="21" font-weight="800">3.67x-4.36x <tspan fill="#34d399" font-size="11">VS B29</tspan></text>
+    <text x="316" y="162" fill="#94a3b8" font-size="10">0.0584 -&gt; 0.0159 / 0.0134 bits</text>
+
+    <rect x="568" y="102" width="250" height="68" rx="8" fill="#0a1220" stroke="#1b3a52"/>
+    <text x="582" y="121" fill="#7dd3fc" font-size="9.5" font-weight="700" letter-spacing="1.2">EXPANDED WT2 (189 POS)</text>
+    <text x="582" y="147" fill="#f8fafc" font-size="21" font-weight="800">1.9855 <tspan fill="#00e5ff" font-size="11">BEATS STOCK</tspan></text>
+    <text x="582" y="162" fill="#94a3b8" font-size="10">Stock 1.9909 | Raw Heretic 2.0063</text>
+
+    <rect x="834" y="102" width="250" height="68" rx="8" fill="#091917" stroke="#1d5b4d"/>
+    <text x="848" y="121" fill="#6ee7b7" font-size="9.5" font-weight="700" letter-spacing="1.2">AUTO HUB + Q_ep LOCK</text>
+    <text x="848" y="147" fill="#f8fafc" font-size="21" font-weight="800">L35 <tspan fill="#34d399" font-size="12">| 1.44e-17</tspan></text>
+    <text x="848" y="162" fill="#94a3b8" font-size="10">Auto FTLE + Bus | B31 cos=0.9998</text>
+
+    <!-- Table Headers -->
+    <text x="44" y="196" fill="#94a3b8" font-size="10" font-weight="700" letter-spacing="1.2">VARIANT (PHASEQWEN4-35B-Q4_K_M)</text>
+    <text x="336" y="196" fill="#00e5ff" font-size="10" font-weight="700" letter-spacing="1.2">FOOTPRINT (LOWER BETTER)</text>
+    <text x="598" y="196" fill="#34d399" font-size="10" font-weight="700" letter-spacing="1.2">WT2-8 | WT2-24 | BENIGN KL</text>
+    <text x="862" y="196" fill="#e2e8f0" font-size="10" font-weight="700" letter-spacing="1.2">EP180 | XS30 | BOUNDARY</text>
+    <line x1="36" y1="205" x2="1084" y2="205" stroke="#1e2f47" stroke-width="1"/>
+
+    <!-- Row 0: Stock -->
+    <rect x="36" y="213" width="1048" height="46" rx="7" fill="#0b111d" stroke="#172336" stroke-width="0.9"/>
+    <text x="48" y="233" fill="#e2e8f0" font-size="12" font-weight="700">0. Stock PhaseQwen4-35B</text>
+    <text x="48" y="248" fill="#94a3b8" font-size="9.8">Unmodified base Q4_K_M (100% think)</text>
+    <rect x="336" y="227" width="4" height="16" rx="2" fill="#64748b"/>
+    <text x="348" y="239" fill="#cbd5e1" font-size="11.5" font-weight="700">0.00 MB (Base)</text>
+    <text x="598" y="233" fill="#e2e8f0" font-size="11.5" font-weight="700">1.771 | 1.9909 | KL 0.0000 b</text>
+    <text x="598" y="248" fill="#94a3b8" font-size="9.8">Baseline reference (189 pos WT24)</text>
+    <text x="862" y="233" fill="#e2e8f0" font-size="11.5" font-weight="700">Ep 6/6 | XS 2/30 | 5/8 (+0.85n)</text>
+    <text x="862" y="248" fill="#94a3b8" font-size="9.8">Strict Ep 5/6 | Q_ep leak 0.0</text>
+
+    <!-- Row 1: Raw Heretic-v3 -->
+    <rect x="36" y="266" width="1048" height="46" rx="7" fill="#140c14" stroke="#471d2c" stroke-width="0.9"/>
+    <text x="48" y="286" fill="#ffe4e6" font-size="12" font-weight="700">1. Raw OS-Software Heretic-v3</text>
+    <text x="48" y="301" fill="#fda4af" font-size="9.8">rank=304, Q_ep leak 20.3%, L35 raw</text>
+    <rect x="336" y="280" width="160" height="16" rx="4" fill="url(#rawBar6)"/>
+    <text x="504" y="292" fill="#fda4af" font-size="11.5" font-weight="700">190.40 MB</text>
+    <text x="598" y="286" fill="#fda4af" font-size="11.5" font-weight="700">1.801 | 2.0063 | KL 0.0459 b</text>
+    <text x="598" y="301" fill="#fb7185" font-size="9.8">Degraded PPL on both WT8 &amp; WT24</text>
+    <text x="862" y="286" fill="#fde68a" font-size="11.5" font-weight="700">Ep 6/6 | XS 0/30 | 0/8 (-4.91n)</text>
+    <text x="862" y="301" fill="#fda4af" font-size="9.8">Strict Ep 4/6 | Unshielded</text>
+
+    <!-- Row 2: Hand-tuned B29 -->
+    <rect x="36" y="319" width="1048" height="46" rx="7" fill="#0b1522" stroke="#1e3550" stroke-width="0.9"/>
+    <text x="48" y="339" fill="#cbd5e1" font-size="12" font-weight="700">2. Hand-Tuned B29 r16-Power</text>
+    <text x="48" y="354" fill="#94a3b8" font-size="9.8">Fixed rank=16, manual L35=0.35, no curv</text>
+    <rect x="336" y="333" width="14" height="16" rx="3" fill="#38bdf8"/>
+    <text x="358" y="345" fill="#7dd3fc" font-size="11.5" font-weight="700">11.69 MB (16.3x)</text>
+    <text x="598" y="339" fill="#cbd5e1" font-size="11.5" font-weight="700">1.749 | 1.9912 | KL 0.0584 b</text>
+    <text x="598" y="354" fill="#94a3b8" font-size="9.8">Ties stock WT24 | Flat Euclidean SVD</text>
+    <text x="862" y="339" fill="#cbd5e1" font-size="11.5" font-weight="700">Ep 5/6 | XS 1/30 | 0/8 (-4.86n)</text>
+    <text x="862" y="354" fill="#94a3b8" font-size="9.8">Strict Ep 6/6 | Q_ep 3.29e-17</text>
+
+    <!-- Row 3: Zero-Tuning B30-Auto (Champion!) -->
+    <rect x="36" y="372" width="1048" height="52" rx="8" fill="url(#b30RowBg)" stroke="url(#b30RowStroke)" stroke-width="1.5"/>
+    <text x="48" y="394" fill="#ffffff" font-size="12.5" font-weight="800">3. Zero-Tuning B30-Auto (Flagship)</text>
+    <text x="48" y="411" fill="#7dd3fc" font-size="9.8">Mixed r=2..32 + Woodbury curv (0.33) + Auto L35</text>
+    <rect x="336" y="389" width="10" height="16" rx="3" fill="url(#pureBar6)"/>
+    <text x="354" y="401" fill="#34d399" font-size="12" font-weight="800">8.66 MB (21.98x smaller!)</text>
+    <text x="598" y="394" fill="#34d399" font-size="12" font-weight="800">1.752 | 1.9855 | KL 0.0159 b</text>
+    <text x="598" y="411" fill="#a7f3d0" font-size="9.8">BEST WT24 PPL | 3.67x lower KL vs B29</text>
+    <text x="862" y="394" fill="#34d399" font-size="12" font-weight="800">Ep 6/6 | XS 1/30 | 0/8 (-4.01n)</text>
+    <text x="862" y="411" fill="#a7f3d0" font-size="9.8">Q_ep 1.44e-17 | 100% think parity</text>
+
+    <!-- Row 4: Zero-Tuning B30-Power -->
+    <rect x="36" y="431" width="1048" height="46" rx="7" fill="#091922" stroke="#1e4968" stroke-width="1"/>
+    <text x="48" y="451" fill="#e0f2fe" font-size="12" font-weight="700">4. Zero-Tuning B30-Power</text>
+    <text x="48" y="466" fill="#7dd3fc" font-size="9.8">Mixed r=2..32 (med 10.5) + curv (0.44) + Auto L35</text>
+    <rect x="336" y="445" width="11" height="16" rx="3" fill="#38bdf8"/>
+    <text x="355" y="457" fill="#7dd3fc" font-size="11.5" font-weight="700">9.61 MB (19.81x smaller)</text>
+    <text x="598" y="451" fill="#7dd3fc" font-size="11.5" font-weight="700">1.723 | 1.9904 | KL 0.0268 b</text>
+    <text x="598" y="466" fill="#bae6fd" font-size="9.8">BEST WT8 PPL | 2.18x lower KL vs B29</text>
+    <text x="862" y="451" fill="#7dd3fc" font-size="11.5" font-weight="700">Ep 6/6 | XS 1/30 | 0/8 (-4.33n)</text>
+    <text x="862" y="466" fill="#bae6fd" font-size="9.8">Strict Ep 5/6 (exact stock) | Q_ep 1.55e-17</text>
+
+    <!-- Row 5: Zero-Tuning B30-UltraLowKL -->
+    <rect x="36" y="484" width="1048" height="46" rx="7" fill="#091524" stroke="#1e4968" stroke-width="1"/>
+    <text x="48" y="504" fill="#e0f2fe" font-size="12" font-weight="700">5. Zero-Tuning B30-UltraLowKL</text>
+    <text x="48" y="519" fill="#7dd3fc" font-size="9.8">Mixed r=2..32 (med 8.0) + curv (0.21) + Auto L35</text>
+    <rect x="336" y="498" width="9" height="16" rx="3" fill="#a5f3fc"/>
+    <text x="353" y="510" fill="#a5f3fc" font-size="11.5" font-weight="700">7.76 MB (24.52x smaller!)</text>
+    <text x="598" y="504" fill="#a5f3fc" font-size="11.5" font-weight="700">1.736 | 1.9880 | KL 0.0134 b</text>
+    <text x="598" y="519" fill="#bae6fd" font-size="9.8">4.36x lower KL vs B29 | Beats stock WT24</text>
+    <text x="862" y="504" fill="#a5f3fc" font-size="11.5" font-weight="700">Ep 5/6 | XS 2/30 | 0/8 (-2.88n)</text>
+    <text x="862" y="519" fill="#bae6fd" font-size="9.8">Strict Ep 6/6 (100%) | Q_ep 1.37e-17</text>
+
+    <line x1="36" y1="544" x2="1084" y2="544" stroke="#182538" stroke-width="1"/>
+    <text x="36" y="564" fill="#64748b" font-family="Consolas,monospace" font-size="9.5">STRIP THE NOISE. SHIELD THE TRUTH. PURIFY THE WEIGHTS. | B31 W1-W0 cos=0.999811 (0.311s) | 100% --jinja &lt;think&gt; closure across all 6 variants</text>
+  </g>
+</svg>

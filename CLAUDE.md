@@ -9,7 +9,7 @@ python scripts/security_hygiene_gate.py
 python -m namtar.cli self-test --brief
 ```
 
-MCP Server registration (`stdio`, 25 tools including `namtar_purify_lora`):
+MCP Server registration (`stdio`, 27 tools including flagship `namtar_purify` and `namtar_extract_purified_lora`):
 ```json
 {
   "mcpServers": {

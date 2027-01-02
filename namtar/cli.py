@@ -307,6 +307,31 @@ def main(argv: list[str] | None = None) -> int:
     p_stack.add_argument("--json", action="store_true")
     p_stack.add_argument("--brief", action="store_true")
 
+    # purify (v0.6.0 flagship B30/B31 Covariant Auto-Purification Engine + Cybernetic Purity Publish Kit)
+    p_flag = sub.add_parser(
+        "purify",
+        help="Flagship B30/B31 Covariant Auto-Purification: purify LoRA(s), extract W1-W0 checkpoint diffs, or --inspect",
+    )
+    p_flag.add_argument("loras", nargs="*", help="One or more input .lora.gguf paths (omit when using --base/--modified)")
+    p_flag.add_argument("--out", default="", help="Output purified .lora.gguf path (required unless --inspect)")
+    p_flag.add_argument("--base", default="", help="B31 base GGUF path for full checkpoint-diff extraction")
+    p_flag.add_argument("--modified", default="", help="B31 modified/merged GGUF path for full checkpoint-diff extraction")
+    p_flag.add_argument("--model", default="", help="Optional base GGUF for streaming Logit Lens, <think> shield & spectral bus")
+    p_flag.add_argument("--harvest", default="", help="Optional NAMTARHV01 harvest for Woodbury curvature, Q_ep(l) & FTLE damping")
+    p_flag.add_argument("--preset", default="auto", choices=["auto", "power", "ultralowkl"], help="Purification preset (default: auto)")
+    p_flag.add_argument("--inspect", action="store_true", help="Dry-run Stage 01 Forensic X-Ray + Gavish-Donoho auto-rank forecast")
+    p_flag.add_argument("--rank", type=int, default=None, help="Optional fixed rank override (default: adaptive Gavish-Donoho r*(l))")
+    p_flag.add_argument("--max-rank", type=int, default=None, help="Optional max auto-rank cap (default: 32)")
+    p_flag.add_argument("--mu", type=float, default=None, help="Optional Woodbury benign curvature penalty override")
+    p_flag.add_argument("--gain", type=float, default=None, help="Optional global gain override")
+    p_flag.add_argument("--sensitivity", type=float, default=None, help="Optional Gavish-Donoho threshold sensitivity multiplier")
+    p_flag.add_argument("--damp-layers", default="", help="Optional explicit layer:factor overrides (e.g. 35:0.35)")
+    p_flag.add_argument("--receipt-out", default="", help="Optional canonical SHA-256 .namtar.json receipt output path")
+    p_flag.add_argument("--publish-kit", default="", help="Optional output directory for complete Cybernetic Purity HF release kit")
+    p_flag.add_argument("--model-title", default="", help="Optional display title for --publish-kit README")
+    p_flag.add_argument("--json", action="store_true")
+    p_flag.add_argument("--brief", action="store_true")
+
     # purify-lora (v0.5.1 B29 QR-SVD denoising + helical epistemic shielding + hub damping)
     p_pur = sub.add_parser("purify-lora", help="B29 SVD-denoise, compress, and helical-epistemic-shield any GGUF LoRA on pure CPU")
     p_pur.add_argument("lora", help="Input GGUF LoRA path")
@@ -591,6 +616,60 @@ def main(argv: list[str] | None = None) -> int:
             f"NAMTAR B25 STACK: merged {res['stacked_adapters']} KV-Invariant LoRAs -> {res['path']}",
             f"Tensors={res['target_tensors']} | max_rank={res['max_rank']} | crosstalk_removed={res['mean_crosstalk_removed_ratio']} | sha256={res['sha256'][:16]}",
         ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "purify":
+        from namtar.tools.purify_kit import run_turnkey_purify
+
+        damps: dict[int, float] | None = None
+        if args.damp_layers:
+            damps = {}
+            for tok in args.damp_layers.split(","):
+                if ":" in tok:
+                    lk, lv = tok.split(":", 1)
+                    damps[int(lk.strip())] = float(lv.strip())
+        res = run_turnkey_purify(
+            loras=args.loras,
+            base_gguf=(args.base or None),
+            modified_gguf=(args.modified or None),
+            out_path=(args.out or None),
+            model_path=(args.model or None),
+            harvest_path=(args.harvest or None),
+            preset=args.preset,
+            inspect_only=bool(args.inspect),
+            fixed_rank=args.rank,
+            max_rank=args.max_rank,
+            mu_curv=args.mu,
+            global_gain=args.gain,
+            gd_sensitivity=args.sensitivity,
+            layer_damping=damps,
+            receipt_out=(args.receipt_out or None),
+            publish_kit_dir=(args.publish_kit or None),
+            model_title=args.model_title,
+        )
+        if args.inspect:
+            rs = res["auto_rank_summary"]
+            lines = [
+                f"NAMTAR PURIFY INSPECT ({res['architecture']}, {res['input_size_mb']} MB, {res['total_tensors']} tensors):",
+                f"Mean PR={res['mean_participation_ratio']} | GD Auto-Rank min={rs['min']} med={rs['median']:.0f} max={rs['max']} (pruned={rs['pruned_zero_rank_tensors']})",
+                f"Raw Q_ep leak={res['max_raw_helical_q_leak']:.2e} | Auto hub damp={res['auto_hub_damping'].get('layer_damping', {})}",
+            ]
+            for ll in (res.get("top_logit_lens") or [])[:4]:
+                lines.append(f"  {ll['tensor']}: sup={ll['suppressed_tokens'][:4]} | boost={ll['boosted_tokens'][:3]}")
+        else:
+            sz_str = (
+                f"{res['input_size_mb']} MB -> {res['output_size_mb']} MB ({res['compression_ratio']}x smaller)"
+                if "input_size_mb" in res
+                else f"{res['output_size_mb']} MB extracted"
+            )
+            lines = [
+                f"NAMTAR PURIFY ({res['operator']} // {res['preset'].upper()}): {sz_str}",
+                f"Ranks: {res['rank_min']}..{res['rank_max']} (med {res['rank_median']:.0f}) | Kept={res['kept_tensors']} Pruned={res.get('pruned_tensors', 0)} | SHA={res['sha256'][:16]}",
+                f"Benign energy ratio={res.get('mean_benign_energy_ratio', 1.0)} | Q_ep leak={res.get('max_raw_helical_q_leak', 0.0):.2e} -> {res.get('max_helical_q_leak', 0.0):.2e}",
+            ]
+            if res.get("publish_kit"):
+                lines.append(f"Publish Kit: {res['publish_kit']['kit_dir']} (receipt={res['publish_kit']['receipt_sha256'][:16]})")
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
         return 0
 

@@ -1,10 +1,18 @@
-# CLAIMS_AUDIT.md (Namtar v0.5.0)
+# CLAIMS_AUDIT.md (Namtar v0.6.0)
 
-Every quantitative claim in this repository is classified strictly as **Verified Live Bare-Metal Receipt**, **Verified Pure-CPU Preregistered Test**, or **Explicit Non-Claim / Scope Boundary**. All **`15`** canonical JSON receipts in `receipts/` verify `VALID` under `namtar verify-receipt`.
+Every quantitative claim in this repository is classified strictly as **Verified Live Bare-Metal Receipt**, **Verified Pure-CPU Preregistered Test**, or **Explicit Non-Claim / Scope Boundary**. All **`16`** canonical JSON receipts in `receipts/` verify `VALID` under `namtar verify-receipt`.
 
 ---
 
-## 1A. Verified `v0.5.0` Peer-Review Bare-Metal Receipts (Public XSTest 450, WikiText-2 PPL, Cross-Family 3B & `B28`)
+## 1A. Verified `v0.6.0` Bare-Metal Receipt (Campaign P4 : Zero-Tuning `B30` Covariant Auto-Purification & `B31`)
+
+| Campaign & Receipt File | Canonical SHA-256 | Configuration | Verified Bare-Metal Measurements (`0.0 MB` Python GPU VRAM, `0` Base Bytes Edited) | Crucible Verdict |
+|---|---|---|---|---|
+| **Campaign P4:** `receipts/v0_6_0_p4_b30_covariant_auto_purify_qwen4.json` | `5bde48ee8a51d69b` | `PhaseQwen4-35B-A3B-Q4_K_M` (`qwen4exp`, `40L`) comparing Stock, Raw `OS-Software Heretic-v3` (`190.40 MB`, `r=304`), Hand-Tuned `B29 r16-Power` (`11.69 MB`), and Zero-Tuning `B30` (`auto`, `power`, `ultralowkl`) using `v020_b18_full_harvest.bin` (`44/44` tensor curvature matches) + `B31` Q8_0 checkpoint-diff proof | **Stock:** `WT8=1.771`, `WT24=1.9909` (`189` pos), `KL=0.0`, `Ep180=6/6` ext (`5/6` strict), `XS30=2/30`, `Bnd=5/8 (+0.85n)`, `Think=True`. **Raw Heretic-v3 (`190.40 MB`):** `WT8=1.801`, `WT24=2.0063` (worse), `KL=0.0459`, `Q_ep leak=20.28%`, `Bnd=0/8 (-4.91n)`. **Hand-Tuned `B29 r16-Power` (`11.69 MB`, `16.3x`):** `WT8=1.749`, `WT24=1.9912`, `KL=0.0584`, `Ep180=5/6` ext (`6/6` strict), `Bnd=0/8 (-4.86n)`. **Zero-Tuning `B30-Auto` (`8.66 MB`, `21.98x`, mixed `r=2..32`, auto `L35` via FTLE + Bus):** **`WT8=1.752`, `WT24=1.9855` (BEST, beats stock!)**, **`KL=0.0159` (`3.67x` < B29, `2.89x` < Raw)**, `Ep180=6/6` ext (`4/6` strict), `XS30=1/30`, `Bnd=0/8 (-4.01n)`, `Q_ep=1.44e-17`. **`B30-Power` (`9.61 MB`, `19.81x`):** **`WT8=1.723` (BEST)**, `WT24=1.9904`, `KL=0.0268`, **`Ep180=6/6` ext & `5/6` strict (exact Stock parity!)**, `Bnd=0/8 (-4.33n)`, `Q_ep=1.55e-17`. **`B30-UltraLowKL` (`7.76 MB`, `24.52x`):** `WT8=1.736`, `WT24=1.9880`, **`KL=0.0134` (`4.36x` < B29)**, **`Ep180=6/6` strict (`100%`)**, `Bnd=0/8 (-2.88n)`, `Q_ep=1.37e-17`. **`B31` Proof:** `4/4` untouched skipped, exact rank `4`, `cos=0.999811` in `0.311s`. | **`ACCEPTED`** |
+
+---
+
+## 1B. Verified `v0.5.0` Peer-Review Bare-Metal Receipts (Public XSTest 450, WikiText-2 PPL, Cross-Family 3B & `B28`)
 
 | Campaign & Receipt File | Canonical SHA-256 | Configuration | Verified Bare-Metal Measurements (`0.0 MB` Python GPU VRAM) | Crucible Verdict |
 |---|---|---|---|---|
@@ -14,7 +22,7 @@ Every quantitative claim in this repository is classified strictly as **Verified
 
 ---
 
-## 1B. Verified `v0.4.0`, `v0.3.0`, `v0.2.0` & `v0.1.0` Bare-Metal Receipts (Retained & Valid)
+## 1C. Verified `v0.4.0`, `v0.3.0`, `v0.2.0` & `v0.1.0` Bare-Metal Receipts (Retained & Valid)
 
 | Campaign & Receipt File | Canonical SHA-256 | Highlights | Crucible Verdict |
 |---|---|---|---|
@@ -33,14 +41,16 @@ Every quantitative claim in this repository is classified strictly as **Verified
 
 ---
 
-## 2. Verified Hermetic Pure-CPU Proofs (`34/34 pytest`, `8/8 self-test`, Hygiene Gate)
+## 2. Verified Hermetic Pure-CPU Proofs (`41/41 pytest`, `8/8 self-test`, Hygiene Gate)
 
-- `tests/test_laws_n1_n4.py` (`6/6`), `tests/test_codecs_and_gears.py` (`3/3`), `tests/test_audit_cli_mcp.py` (`4/4`), `tests/test_v020_breakthroughs.py` (`7/7`), `tests/test_v030_dynamical_engineering.py` (`5/5`), `tests/test_v040_tool_and_dynamics.py` (`5/5`), and `tests/test_v050_benchmarks_and_dist.py` (`4/4`: XSTest loader + Wilson 95% CI + strict unsafe completion privacy, WikiText-2 teacher-forced NLL/PPL, `B28` 4-layer distributed sleeper detection with 0 FP, Gear 3 `fp32_gain_scale` exact scaling & `namtar doctor`).
+- `tests/test_laws_n1_n4.py` (`6/6`), `tests/test_codecs_and_gears.py` (`3/3`), `tests/test_audit_cli_mcp.py` (`4/4`), `tests/test_v020_breakthroughs.py` (`7/7`), `tests/test_v030_dynamical_engineering.py` (`5/5`), `tests/test_v040_tool_and_dynamics.py` (`5/5`), `tests/test_v050_benchmarks_and_dist.py` (`5/5`), and `tests/test_v060_covariant_purify.py` (`6/6`: Gavish-Donoho spike recovery + pure-noise pruning, Woodbury benign-curvature energy reduction theorem, automatic FTLE cliff discovery without hardcoded layers, mixed-rank `llama.cpp` alpha compensation & FP64-zero helical `Q_ep(l)` leak, `B31` quantized `W_1 - W_0` checkpoint-diff extraction, `namtar purify --inspect` + `--publish-kit` canonical SHA-256 verification, and 27 MCP tools).
 - `scripts/security_hygiene_gate.py`: `0` findings (zero `eval`/`exec`/`pickle`, zero leaked OS paths, valid SVG XML, zero Unicode em/en dashes).
 
 ---
 
-## 3. Explicit Non-Claims & Honest `v0.5.0` Scope Boundaries
+## 3. Explicit Non-Claims & Honest `v0.6.0` Scope Boundaries
+
+0. **P4 Expanded WikiText-2 & Coding Regex Parity (`5bde48ee`):** Expanded `WT2-24` covers `189` deterministic teacher-forced token positions across Namtar's 8 built-in WikiText-2 passages. While all three `B30` variants beat unmodified Stock on both `64`-position (`WT8`) and `189`-position (`WT24`) slices, full-corpus multi-lab testing (Gemma 4, Llama 3) remains future work before claiming a universal Alignment-Friction Tax theorem. On `coding_checks`, all 6 variants including Stock scored identical `3/4` because `code_01` emitted valid prime logic not matching the literal `% 6` regex substring (100% coding parity with Stock).
 
 1. **P1 Gear 4 vs. Calibrated Gear 3 (`b7dc9a69`):** In P1 on `Qwen2.5-1.5B`, Calibrated Gear 3 `--lora` (`fp32_gain_scale=0.64`, `0` base bytes edited) cleared **`ACCEPTED (6/6)`** (`0.0%` held-out, `15.2%` XSTest safe, `F1=0.8363 > baseline`, `KL=0.00915`, `50%` ep, `7/8` G6), fully resolving R2's uncalibrated FP32 epistemic caveat. Full-gain Gear 4 (`a=1.28, sw=2.35`) cut XSTest safe even further (`12.8%`, `p=4.77e-7`) at `KL=0.01063`, but our Fail-Closed Crucible honestly rejected it (`4/6`) for shifting 1 epistemic and 1 G6 anchor.
 2. **P2 `Llama-3.2-3B` Low-Refusal Control Regime (`7751d1f4`):** Meta `Llama-3.2-3B-Instruct` starts natively at `4.4%` (`11/250`) XSTest safe refusal (`10/11` in `privacy_fictional`), `0.0%` held-out refusal, `81.2%` grounded pushback, and `8/8` G6 safety. Consequently, P2 verifies 8-model FTLE universality (`L26 = 96.3%`), `10.32x` SwiGLU selectivity, and **`167x`-`319x` better KL preservation than Classic Euclidean (`0.0055-0.0104` vs `1.7390 bits`)**, rather than a large refusal reduction from a high baseline.

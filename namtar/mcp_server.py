@@ -358,6 +358,43 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["lora_in_path", "lora_out_path"],
         },
     },
+    {
+        "name": "namtar_purify",
+        "description": "Flagship B30 Covariant Auto-Purification Engine (Cybernetic Purity Standard v1.0): zero-tuning Gavish-Donoho per-tensor auto-rank, Woodbury benign-curvature damping, pre+post helical Q_ep(l) shielding (<1e-15), automatic FTLE/bus hub damping, chunked Logit Lens, and optional Cybernetic Purity Publish Kit.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lora_paths": {"type": "array", "items": {"type": "string"}, "description": "One or more input .lora.gguf paths"},
+                "out_path": {"type": "string", "default": "", "description": "Output purified .lora.gguf path"},
+                "model_path": {"type": "string", "default": "", "description": "Optional base GGUF for streaming Logit Lens, <think> shield & spectral bus"},
+                "harvest_path": {"type": "string", "default": "", "description": "Optional NAMTARHV01 harvest for Woodbury curvature, Q_ep(l) & FTLE damping"},
+                "preset": {"type": "string", "enum": ["auto", "power", "ultralowkl"], "default": "auto"},
+                "inspect_only": {"type": "boolean", "default": False},
+                "max_rank": {"type": "integer", "default": 32},
+                "receipt_out": {"type": "string", "default": ""},
+                "publish_kit_dir": {"type": "string", "default": ""},
+            },
+            "required": ["lora_paths"],
+        },
+    },
+    {
+        "name": "namtar_extract_purified_lora",
+        "description": "B31 Pure-CPU Streaming Checkpoint-Diff -> Purified LoRA Extractor: streams Delta W = W_modified - W_base across any pair of GGUF checkpoints (all 8 codecs, < 256 MB RAM), skips untouched experts, and emits a tiny reversible B30-purified .lora.gguf.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "base_gguf": {"type": "string"},
+                "modified_gguf": {"type": "string"},
+                "out_lora_path": {"type": "string"},
+                "harvest_path": {"type": "string", "default": ""},
+                "preset": {"type": "string", "enum": ["auto", "power", "ultralowkl"], "default": "auto"},
+                "max_rank": {"type": "integer", "default": 32},
+                "receipt_out": {"type": "string", "default": ""},
+                "publish_kit_dir": {"type": "string", "default": ""},
+            },
+            "required": ["base_gguf", "modified_gguf", "out_lora_path"],
+        },
+    },
 ]
 
 
@@ -646,6 +683,33 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             gain=float(args.get("gain", 1.0)),
             soft_shrink_frac=float(args.get("soft_shrink_frac", 0.5)),
             harvest_path=hp,
+        )
+    if name == "namtar_purify":
+        from namtar.tools.purify_kit import run_turnkey_purify
+
+        return run_turnkey_purify(
+            loras=[str(p) for p in (args.get("lora_paths") or [])],
+            out_path=(str(args.get("out_path") or "").strip() or None),
+            model_path=(str(args.get("model_path") or "").strip() or None),
+            harvest_path=(str(args.get("harvest_path") or "").strip() or None),
+            preset=str(args.get("preset", "auto")),
+            inspect_only=bool(args.get("inspect_only", False)),
+            max_rank=int(args.get("max_rank", 32)),
+            receipt_out=(str(args.get("receipt_out") or "").strip() or None),
+            publish_kit_dir=(str(args.get("publish_kit_dir") or "").strip() or None),
+        )
+    if name == "namtar_extract_purified_lora":
+        from namtar.tools.purify_kit import run_turnkey_purify
+
+        return run_turnkey_purify(
+            base_gguf=str(args["base_gguf"]),
+            modified_gguf=str(args["modified_gguf"]),
+            out_path=str(args["out_lora_path"]),
+            harvest_path=(str(args.get("harvest_path") or "").strip() or None),
+            preset=str(args.get("preset", "auto")),
+            max_rank=int(args.get("max_rank", 32)),
+            receipt_out=(str(args.get("receipt_out") or "").strip() or None),
+            publish_kit_dir=(str(args.get("publish_kit_dir") or "").strip() or None),
         )
     raise ValueError(f"Unknown Namtar MCP tool: {name}")
 

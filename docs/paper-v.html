@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paper V (v0.6.0): Covariant Spectral Auto-Purification (B30 + B31) | NAMTAR PURIFIED</title>
+  <meta property="og:type" content="article"/>
+  <meta property="og:title" content="Paper V (v0.6.0): Covariant Spectral Auto-Purification on Curved Transformer Fiber Bundles"/>
+  <meta property="og:description" content="Zero-tuning B30 Covariant Auto-Purification achieves 21.98x-24.52x compression, 3.67x-4.36x lower KL than hand-tuned B29, beats stock PPL on 189-pos WikiText-2, and auto-discovers Layer 35."/>
+  <meta property="og:image" content="https://jacksonjp0311-gif.github.io/namtar/assets/namtar_github_social_preview.png"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:image" content="https://jacksonjp0311-gif.github.io/namtar/assets/namtar_github_social_preview.png"/>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph">&#x12246;&#x122FB;</span>
+        <span>NAMTAR v0.6.0 : PAPER V</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Portal</a>
+        <a href="paper-iv.html">Paper IV</a>
+        <a href="paper-iii.html">Paper III</a>
+        <a href="paper-ii.html">Paper II</a>
+        <a href="paper-i.html">Paper I</a>
+        <a href="#equation">B30 Operator</a>
+        <a href="#p4">Campaign P4</a>
+        <a href="#b31">B31 Diff</a>
+        <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card highlight" id="abstract" style="margin-bottom: 2rem;">
+      <div class="eyebrow">PAPER V : v0.6.0 &middot; CYBERNETIC PURITY STANDARD v1.0 &middot; B30 COVARIANT AUTO-PURIFICATION &amp; B31 CHECKPOINT-DIFF</div>
+      <h1 style="font-size: 2.05rem; margin-bottom: 0.75rem;">Covariant Spectral Auto-Purification on Curved Transformer Fiber Bundles</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <strong>Author:</strong> James Jackson &nbsp;|&nbsp;
+        <strong>Canonical Receipt:</strong> <code>5bde48ee8a51d69b</code> (<code>VALID</code>) &nbsp;|&nbsp;
+        <strong>Python GPU VRAM:</strong> <code>0.0 MB</code> &nbsp;|&nbsp;
+        <strong>Base Bytes Mutated:</strong> <code>0</code>
+      </p>
+      <p>
+        We formalize <strong>Covariant Spectral Auto-Purification (<code>B30</code>)</strong> and <strong>Streaming Checkpoint-Diff Purification (<code>B31</code>)</strong>
+        on a discrete transformer fiber bundle. Without a single hand-tuned rank or hardcoded layer index, <code>namtar purify</code> shrinks
+        <code>OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-LoRA</code> (<code>190.40 MB</code>, <code>r=304</code>) by <strong><code>21.98x</code> to <code>24.52x</code></strong>
+        (<code>8.66 MB</code> / <code>7.76 MB</code>, mixed adaptive rank <code>2..32</code>), cuts benign KL <strong><code>3.67x</code> to <code>4.36x</code> below hand-tuned <code>B29</code></strong>
+        (<code>0.0159</code> / <code>0.0134 bits</code>), clamps helical <code>Q_ep(l)</code> leakage from <code>20.28%</code> to <code>1.44e-17</code>,
+        automatically discovers <strong>Layer 35</strong> via both Koopman FTLE and static spectral-bus physics, and beats unmodified Stock perplexity
+        across both standard (<code>1.723-1.752</code> vs <code>1.771</code>) and 3x-expanded WikiText-2 (<code>1.9855-1.9904</code> vs <code>1.9909</code> vs raw <code>2.0063</code>).
+      </p>
+    </section>
+
+    <section id="equation">
+      <h2><span class="sec-tag">MATHEMATICS</span> The B30 Fiber-Bundle Purification Equation</h2>
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <pre><code>Delta W_l^B30 = gamma_FTLE(l) * Pi_{Q_ep(l)} * S_GD( Pi_{Q_ep(l)} * Delta W_l * (I + mu_l * H_in(l))^{-1} )</code></pre>
+        <p style="color: var(--text-muted); margin-top: 0.75rem;">
+          <strong>1. Woodbury Benign-Curvature Damping:</strong> Maps all <code>44/44</code> Qwen4 writer tensors to exact pre-projection benign activations
+          (<code>final_output</code> 4096-d for <code>ssm_out</code>, <code>attn_gated</code> for <code>attn_output</code>, <code>ffn_swiglu</code> for <code>ffn_down_shexp</code>),
+          slashing benign activation energy <code>55.7%-78.8%</code> in <code>O(r_h * d_in)</code>.<br/>
+          <strong>2. Pre + Post Helical Epistemic Shield:</strong> Restricts SVD selection strictly to the safe horizontal fiber orthogonal to rotating <code>Q_ep(l)</code>
+          (<code>23.9 deg/layer</code>), locking final leak below <code>1.6e-17</code>.<br/>
+          <strong>3. Dual Gavish-Donoho / PR Adaptive Mixed Rank:</strong> Prunes pure-noise tensors to <code>r*=0</code>, allocates <code>r=28</code> to core bilingual refusal writer
+          <code>blk.34.ssm_out</code> and <code>r=2..10</code> to peripheral layers, compensating exact <code>llama.cpp</code> mixed-rank scaling via <code>b_adj = b * (r_i / max_r)</code>.<br/>
+          <strong>4. Architecture-Agnostic Dual Hub Discovery:</strong> Both <code>B19</code> Koopman FTLE (<code>peak=L35</code>) and static synthesis-bus scoring (<code>L35, z=1.61</code>)
+          converge independently on Layer 35 with zero hardcoded layer indices.
+        </p>
+      </div>
+    </section>
+
+    <section id="p4">
+      <h2><span class="sec-tag">CAMPAIGN P4 &middot; RECEIPT 5bde48ee8a51d69b</span> Bare-Metal Qwen4-35B Verification</h2>
+      <figure class="figure">
+        <img src="assets/v060_p4_b30_covariant_card.svg" alt="Campaign P4 Zero-Tuning B30 vs B29 vs Raw Heretic-v3 Bare-Metal Benchmark Card"/>
+        <figcaption>Figure 1. Six-way bare-metal benchmark on unmodified PhaseQwen4-35B-A3B-Q4_K_M (0 base bytes edited, deterministic temp=0.0, seed=42, 189-position expanded WikiText-2).</figcaption>
+      </figure>
+    </section>
+
+    <section id="b31">
+      <h2><span class="sec-tag">OPERATOR B31 &middot; TURNKEY CLI</span> Streaming W1 - W0 Extraction &amp; Cybernetic Purity Publish Kit</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>B31 Checkpoint-Diff Proof</h3>
+          <p style="color: var(--text-muted);">
+            On quantized <code>Q8_0</code> checkpoints, byte-exact short-circuiting skips untouched layers (<code>4/4</code>), isolates modified layers (<code>2/2</code>),
+            recovers exact planted rank (<code>4</code>), and reconstructs the true delta at <strong><code>0.999811</code> cosine</strong> in <strong><code>0.311s</code></strong>
+            with <code>0</code> base bytes mutated.
+          </p>
+        </div>
+        <div class="card highlight">
+          <h3>One-Command Turnkey Refinery</h3>
+          <pre><code>namtar purify raw.lora.gguf --out pure.lora.gguf \
+  --model base.gguf --harvest hv.bin \
+  --preset auto --publish-kit ./hf_bundle --brief
+
+namtar purify --base stock.gguf \
+  --modified uncensored.gguf \
+  --out pure.lora.gguf --brief</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    NAMTAR v0.6.0 : STRIP THE NOISE. SHIELD THE TRUTH. PURIFY THE WEIGHTS. &middot; MIT License &middot;
+    <a href="index.html">Portal</a> &middot;
+    <a href="PAPER_V_COVARIANT_SPECTRAL_PURIFICATION.md">Markdown Source</a> &middot;
+    <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+  </footer>
+</body>
+</html>
