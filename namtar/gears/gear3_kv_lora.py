@@ -187,3 +187,151 @@ def export_kv_invariant_lora_gguf(
         "total_lora_tensors": len(tensors),
         "sha256": sha,
     }
+
+
+def purify_gguf_lora(
+    lora_in_path: str | Path,
+    lora_out_path: str | Path,
+    *,
+    rank: int = 16,
+    gain: float = 1.0,
+    soft_shrink_frac: float = 0.5,
+    harvest_path: str | Path | None = None,
+    q_prot_by_layer: dict[int, np.ndarray] | None = None,
+    layer_damping: dict[int, float] | None = None,
+    notes: str = "Namtar B29 SVD-denoised & helical-shielded LoRA",
+) -> dict[str, Any]:
+    """B29: Pure-CPU QR-SVD Spectral Denoising, Helical Epistemic Shielding & Hub Damping for GGUF LoRAs.
+
+    Compresses over-provisioned third-party or Namtar GGUF LoRAs (for example rank=304 -> rank=16,
+    cutting file size 10x-16x), applies spectral tail shrinkage against sigma_{r+1}, projects
+    every output matrix strictly orthogonal to per-layer helical epistemic subspaces Q_ep(l)
+    (< 1e-15 leak), and applies architecture-aware terminal hub damping (e.g. L35=0.35 on qwen4exp).
+    """
+    from namtar.harvest.vulkan_harvester import parse_harvest_binary
+
+    in_p = Path(lora_in_path)
+    in_size = in_p.stat().st_size
+    l_idx = open_gguf_index(str(in_p), load_vocab=False)
+    arch = str(l_idx.metadata.get("general.architecture", "unknown")).lower()
+
+    # Build optional per-layer helical epistemic shield Q_ep(l) from NAMTARHV01 harvest
+    q_map: dict[int, np.ndarray] = {}
+    if q_prot_by_layer:
+        for il, qm in q_prot_by_layer.items():
+            q_map[int(il)] = orth_basis_fp64(np.asarray(qm, dtype=np.float64))
+    elif harvest_path is not None:
+        hv = parse_harvest_binary(harvest_path)
+        l_acts = hv["activations"].get("l_out") or hv["activations"].get("l_last") or {}
+        for il, gmap in l_acts.items():
+            if 2 in gmap and 0 in gmap:
+                vecs = [np.mean(gmap[2], axis=0) - np.mean(gmap[0], axis=0)]
+                dm_ep = gmap[2] - np.mean(gmap[0], axis=0, keepdims=True)
+                _, _, vt = np.linalg.svd(dm_ep, full_matrices=False)
+                if vt.shape[0] >= 2:
+                    vecs.extend([vt[0], vt[1]])
+                q_l = orth_basis_fp64(np.stack(vecs, axis=0))
+                if q_l.shape[0] != gmap[0].shape[1]:
+                    q_l = q_l.T
+                q_map[int(il)] = q_l
+
+    damps: dict[int, float] = {int(k): float(v) for k, v in (layer_damping or {}).items()}
+    if not damps and arch == "qwen4exp":
+        damps[35] = 0.35
+
+    pairs: dict[str, dict[str, str]] = {}
+    for t in sorted(l_idx.tensors.keys()):
+        if t.endswith(".lora_a"):
+            pairs.setdefault(t[:-7], {})["a"] = t
+        elif t.endswith(".lora_b"):
+            pairs.setdefault(t[:-7], {})["b"] = t
+
+    entries = []
+    kept_energies: list[float] = []
+    max_q_leak = 0.0
+    damped_tensors = 0
+    max_r_out = 1
+
+    # Honor input adapter.lora.alpha / r_in scaling if present
+    raw_alpha = l_idx.metadata.get("adapter.lora.alpha")
+
+    for bt, mp in sorted(pairs.items()):
+        if "a" not in mp or "b" not in mp:
+            continue
+        a = np.asarray(l_idx.decode_tensor(mp["a"])[0], dtype=np.float64)
+        b = np.asarray(l_idx.decode_tensor(mp["b"])[0], dtype=np.float64)
+        if b.shape[1] != a.shape[0]:
+            b = b.T if b.shape[0] == a.shape[0] else b
+        r_in = int(b.shape[1])
+        alpha_mult = (float(raw_alpha) / float(r_in)) if raw_alpha is not None and r_in > 0 else 1.0
+
+        qb, rb = np.linalg.qr(b, mode="reduced")
+        qa, ra = np.linalg.qr(a.T, mode="reduced")
+        u_m, sv, vt_m = np.linalg.svd(rb @ ra.T, full_matrices=False)
+        sv = sv * abs(alpha_mult)
+        sign_mult = -1.0 if alpha_mult < 0.0 else 1.0
+
+        r_eff = max(1, min(int(rank), int(sv.size)))
+        max_r_out = max(max_r_out, r_eff)
+        s_top = sv[:r_eff].copy()
+        if soft_shrink_frac > 0.0 and sv.size > r_eff:
+            tau = float(soft_shrink_frac) * float(sv[r_eff])
+            s_top = np.sqrt(np.maximum(s_top ** 2 - tau ** 2, 0.0))
+        kept_energies.append(float(np.sum(s_top ** 2) / max(float(np.sum(sv ** 2)), 1e-30)))
+
+        parts = bt.split(".")
+        il = int(parts[1]) if (len(parts) >= 3 and parts[0] == "blk" and parts[1].isdigit()) else -1
+        ldamp = damps.get(il, 1.0)
+        if il in damps:
+            damped_tensors += 1
+        eff_scale = float(gain) * float(ldamp) * sign_mult
+
+        sq = np.sqrt(np.maximum(s_top, 0.0))
+        b_new = (qb @ u_m[:, :r_eff]) * (sq * eff_scale)[None, :]
+        a_new = sq[:, None] * (qa @ vt_m.T)[:, :r_eff].T
+
+        if il in q_map and b_new.shape[0] == q_map[il].shape[0]:
+            ql = q_map[il]
+            b_new = b_new - ql @ (ql.T @ b_new)
+            b_new = b_new - ql @ (ql.T @ b_new)
+            lk = float(np.linalg.norm(ql.T @ b_new)) / max(float(np.linalg.norm(b_new)), 1e-15)
+            max_q_leak = max(max_q_leak, lk)
+
+        entries.append((bt, mp["a"], mp["b"], a_new, b_new, r_eff))
+
+    out_tensors = []
+    for _bt, aname, bname, a_new, b_new, r_eff in entries:
+        b_adj = b_new if r_eff == max_r_out else (b_new * (float(r_eff) / float(max_r_out)))
+        out_tensors.append(f32_tensor_entry(aname, a_new.astype(np.float32)))
+        out_tensors.append(f32_tensor_entry(bname, b_adj.astype(np.float32)))
+
+    meta = {
+        "general.type": "adapter",
+        "general.architecture": arch,
+        "general.name": "namtar_b29_purified_lora",
+        "general.file_type": 0,
+        "adapter.type": "lora",
+        "adapter.lora.alpha": float(max_r_out),
+        "namtar.schema": "namtar.purify_lora.v1",
+        "namtar.rank": int(max_r_out),
+        "namtar.gain": float(gain),
+        "namtar.notes": str(notes),
+    }
+    out_p = write_gguf_v3(lora_out_path, meta, out_tensors)
+    out_size = out_p.stat().st_size
+    sha = hashlib.sha256(out_p.read_bytes()).hexdigest()
+    return {
+        "method": "B29_svd_helical_lora_purification",
+        "path": str(out_p),
+        "architecture": arch,
+        "target_tensors": len(entries),
+        "rank_out": int(max_r_out),
+        "gain": float(gain),
+        "input_size_mb": round(in_size / (1024 * 1024), 2),
+        "output_size_mb": round(out_size / (1024 * 1024), 2),
+        "compression_ratio": round(float(in_size) / max(float(out_size), 1.0), 2),
+        "mean_energy_retained_pct": round(float(np.mean(kept_energies)) * 100.0, 2) if kept_energies else 0.0,
+        "max_helical_q_leak": float(f"{max_q_leak:.3e}"),
+        "damped_tensors": int(damped_tensors),
+        "sha256": sha,
+    }

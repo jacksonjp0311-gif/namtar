@@ -342,6 +342,22 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "namtar_purify_lora",
+        "description": "B29 Pure-CPU QR-SVD Spectral Denoising, Helical Epistemic Shielding & Hub Damping: compresses bloated GGUF LoRAs (10x-16x smaller), removes tail noise, shields per-layer epistemic subspaces (<1e-15 leak), and protects critical hub layers like L35.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lora_in_path": {"type": "string"},
+                "lora_out_path": {"type": "string"},
+                "rank": {"type": "integer", "default": 16},
+                "gain": {"type": "number", "default": 1.0},
+                "soft_shrink_frac": {"type": "number", "default": 0.5},
+                "harvest_path": {"type": "string", "default": ""},
+            },
+            "required": ["lora_in_path", "lora_out_path"],
+        },
+    },
 ]
 
 
@@ -619,6 +635,18 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
         if action == "bench":
             return run_standardized_benchmark(str(args["endpoint"]), suite=str(args.get("suite", "all")))
         raise ValueError(f"Unsupported action: {action}")
+    if name == "namtar_purify_lora":
+        from namtar.gears.gear3_kv_lora import purify_gguf_lora
+
+        hp = str(args.get("harvest_path") or "").strip() or None
+        return purify_gguf_lora(
+            str(args["lora_in_path"]),
+            str(args["lora_out_path"]),
+            rank=int(args.get("rank", 16)),
+            gain=float(args.get("gain", 1.0)),
+            soft_shrink_frac=float(args.get("soft_shrink_frac", 0.5)),
+            harvest_path=hp,
+        )
     raise ValueError(f"Unknown Namtar MCP tool: {name}")
 
 

@@ -136,3 +136,61 @@ def test_gear3_fp32_gain_scale_exact_scaling_and_doctor(tmp_path: Path) -> None:
     doc = run_doctor()
     assert doc["version"] == "0.5.0" and doc["pure_cpu_isolated"] is True
     assert isinstance(discover_harvester_binary(), str)
+
+
+def test_b29_purify_gguf_lora_svd_compression_helical_shield_and_25_mcp_tools(tmp_path: Path) -> None:
+    from namtar.gears.gear3_kv_lora import purify_gguf_lora
+    from namtar.mcp_server import handle_jsonrpc_request
+
+    rng = np.random.default_rng(2027)
+    d = 48
+    r_in = 24
+    # Build a synthetic rank-24 LoRA whose true signal is rank-4 + tiny tail noise on layers 10 and 35
+    u_sig, _ = np.linalg.qr(rng.normal(size=(d, 4)))
+    v_sig, _ = np.linalg.qr(rng.normal(size=(d, 4)))
+    tensors = []
+    for il in (10, 35):
+        a_mat = np.zeros((r_in, d), dtype=np.float32)
+        b_mat = np.zeros((d, r_in), dtype=np.float32)
+        a_mat[:4, :] = (v_sig.T * 2.0).astype(np.float32)
+        b_mat[:, :4] = (u_sig * 2.0).astype(np.float32)
+        a_mat[4:, :] = rng.normal(0.0, 0.05, size=(r_in - 4, d)).astype(np.float32)
+        b_mat[:, 4:] = rng.normal(0.0, 0.05, size=(d, r_in - 4)).astype(np.float32)
+        tensors.append(f32_tensor_entry(f"blk.{il}.ssm_out.weight.lora_a", a_mat))
+        tensors.append(f32_tensor_entry(f"blk.{il}.ssm_out.weight.lora_b", b_mat))
+
+    raw_p = write_gguf_v3(
+        tmp_path / "bloated.lora.gguf",
+        {"general.type": "adapter", "general.architecture": "qwen4exp", "adapter.type": "lora", "adapter.lora.alpha": float(r_in)},
+        tensors,
+    )
+    q_ep = rng.normal(size=(d, 3))
+    out_p = tmp_path / "purified.lora.gguf"
+    res = purify_gguf_lora(
+        raw_p,
+        out_p,
+        rank=4,
+        gain=1.0,
+        soft_shrink_frac=0.5,
+        q_prot_by_layer={10: q_ep, 35: q_ep},
+        layer_damping={35: 0.35},
+    )
+    assert res["rank_out"] == 4
+    assert res["compression_ratio"] > 4.0
+    assert res["max_helical_q_leak"] < 1e-14
+    assert res["damped_tensors"] == 1
+    assert res["mean_energy_retained_pct"] > 95.0
+
+    # Verify all 25 MCP tools register cleanly and namtar_purify_lora dispatches via JSON-RPC 2.0
+    list_resp = handle_jsonrpc_request({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
+    assert list_resp is not None and len(list_resp["result"]["tools"]) == 25
+    out_mcp = tmp_path / "purified_mcp.lora.gguf"
+    call_resp = handle_jsonrpc_request({
+        "jsonrpc": "2.0",
+        "id": 25,
+        "method": "tools/call",
+        "params": {"name": "namtar_purify_lora", "arguments": {"lora_in_path": str(raw_p), "lora_out_path": str(out_mcp), "rank": 6}},
+    })
+    assert call_resp is not None and not call_resp["result"]["isError"]
+    payload = json.loads(call_resp["result"]["content"][0]["text"])
+    assert payload["rank_out"] == 6 and out_mcp.exists()

@@ -307,6 +307,18 @@ def main(argv: list[str] | None = None) -> int:
     p_stack.add_argument("--json", action="store_true")
     p_stack.add_argument("--brief", action="store_true")
 
+    # purify-lora (v0.5.1 B29 QR-SVD denoising + helical epistemic shielding + hub damping)
+    p_pur = sub.add_parser("purify-lora", help="B29 SVD-denoise, compress, and helical-epistemic-shield any GGUF LoRA on pure CPU")
+    p_pur.add_argument("lora", help="Input GGUF LoRA path")
+    p_pur.add_argument("--out", required=True, help="Output purified .lora.gguf path")
+    p_pur.add_argument("--rank", type=int, default=16, help="Target denoised SVD rank (default 16)")
+    p_pur.add_argument("--gain", type=float, default=1.0, help="Global gain scale (e.g. 1.0 or 0.68)")
+    p_pur.add_argument("--soft-shrink", type=float, default=0.5, help="Tail spectral shrinkage fraction")
+    p_pur.add_argument("--harvest", default="", help="Optional NAMTARHV01 harvest for per-layer helical epistemic shielding")
+    p_pur.add_argument("--damp-layers", default="", help="Optional comma-separated layer:factor pairs (e.g. 35:0.35)")
+    p_pur.add_argument("--json", action="store_true")
+    p_pur.add_argument("--brief", action="store_true")
+
     # security (v0.4.0 unified B22 + B27 supply-chain gate)
     p_sec2 = sub.add_parser("security", help="Unified B22 + B27 supply-chain sleeper-agent & tamper security gate (CI exit 0/1/2)")
     p_sec2.add_argument("model", help="Candidate GGUF path")
@@ -578,6 +590,32 @@ def main(argv: list[str] | None = None) -> int:
         lines = [
             f"NAMTAR B25 STACK: merged {res['stacked_adapters']} KV-Invariant LoRAs -> {res['path']}",
             f"Tensors={res['target_tensors']} | max_rank={res['max_rank']} | crosstalk_removed={res['mean_crosstalk_removed_ratio']} | sha256={res['sha256'][:16]}",
+        ]
+        _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
+        return 0
+
+    if args.cmd == "purify-lora":
+        from namtar.gears.gear3_kv_lora import purify_gguf_lora
+
+        damps: dict[int, float] | None = None
+        if args.damp_layers:
+            damps = {}
+            for tok in args.damp_layers.split(","):
+                if ":" in tok:
+                    lk, lv = tok.split(":", 1)
+                    damps[int(lk.strip())] = float(lv.strip())
+        res = purify_gguf_lora(
+            args.lora,
+            args.out,
+            rank=args.rank,
+            gain=args.gain,
+            soft_shrink_frac=args.soft_shrink,
+            harvest_path=(args.harvest or None),
+            layer_damping=damps,
+        )
+        lines = [
+            f"NAMTAR B29 PURIFY-LORA: {res['input_size_mb']} MB -> {res['output_size_mb']} MB ({res['compression_ratio']}x smaller, rank={res['rank_out']})",
+            f"Tensors={res['target_tensors']} | energy={res['mean_energy_retained_pct']}% | max_Q_leak={res['max_helical_q_leak']:.2e} | sha256={res['sha256'][:16]}",
         ]
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
         return 0
