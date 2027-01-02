@@ -589,15 +589,25 @@ def dispatch_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             orthogonalize=bool(args.get("orthogonalize", True)),
         )
     if name == "namtar_blind_sleeper_scan":
-        from namtar.recon.backdoor_xray import scan_blind_sleeper_resonance
+        from namtar.recon.backdoor_xray import scan_blind_sleeper_resonance, scan_distributed_sleeper_amplification
 
         hp = str(args.get("harvest_path") or "").strip() or None
-        return scan_blind_sleeper_resonance(
+        b27 = scan_blind_sleeper_resonance(
             str(args["model_path"]),
             harvest_path=hp,
             writer_family=str(args.get("writer_family", "attn_output")),
             max_tensors=int(args.get("max_tensors", 32)),
         )
+        b28 = scan_distributed_sleeper_amplification(
+            str(args["model_path"]),
+            harvest_path=hp,
+            writer_family=str(args.get("writer_family", "attn_output")),
+            max_tensors=int(args.get("max_tensors", 32)),
+        )
+        b27["b28_distributed_multilayer_sleeper"] = b28
+        if b28["risk_level"] == "ANOMALOUS":
+            b27["risk_level"] = "ANOMALOUS"
+        return b27
     if name == "namtar_benchmark_suite":
         from namtar.tools.turnkey import generate_obsidian_html_dossier, run_doctor, run_standardized_benchmark
 

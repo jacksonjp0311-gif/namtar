@@ -89,6 +89,7 @@ def export_kv_invariant_lora_gguf(
     hessians_lowrank: dict[str, tuple[np.ndarray, np.ndarray, float]] | None = None,
     rho: float = 10.0,
     sign: float = -1.0,
+    fp32_gain_scale: float = 1.0,
     swiglu_neuron_masks: dict[int, np.ndarray] | None = None,
     swiglu_extra_gain: float = 1.0,
     notes: str = "Namtar Gear 3 KV-Invariant LoRA",
@@ -111,7 +112,7 @@ def export_kv_invariant_lora_gguf(
         if raw_dir is None:
             continue
         la = float(layer_alphas.get(w.layer, alpha)) if layer_alphas else float(alpha)
-        eff_alpha = la * float(w.damping)
+        eff_alpha = la * float(w.damping) * float(fp32_gain_scale)
         if eff_alpha == 0.0 and not (layer_mode_alphas and w.layer in layer_mode_alphas):
             continue
 
@@ -127,7 +128,7 @@ def export_kv_invariant_lora_gguf(
         h_lr = hessians_lowrank.get(w.tensor_name) if hessians_lowrank else None
         m_al = None
         if layer_mode_alphas and w.layer in layer_mode_alphas:
-            m_al = np.asarray(layer_mode_alphas[w.layer], dtype=np.float64) * float(w.damping)
+            m_al = np.asarray(layer_mode_alphas[w.layer], dtype=np.float64) * float(w.damping) * float(fp32_gain_scale)
         if (
             swiglu_neuron_masks is not None
             and w.family == "ffn_down"

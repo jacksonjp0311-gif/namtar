@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Paper IV (v0.5.0): Two-Family Public XSTest, WikiText-2 PPL, Calibrated Gear 3 &amp; B28 Distributed Security | NAMTAR</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-glyph">&#x12246;&#x122FB;</span>
+        <span>NAMTAR v0.5.0 : PAPER IV</span>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html">Portal</a>
+        <a href="paper-iii.html">Paper III</a>
+        <a href="paper-ii.html">Paper II</a>
+        <a href="paper-i.html">Paper I</a>
+        <a href="#p1">P1 Qwen2.5 XSTest</a>
+        <a href="#p2">P2 Llama-3.2-3B</a>
+        <a href="#p3">P3 B28 Distributed</a>
+        <a href="sample_dossier.html">HTML Dossier</a>
+        <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card highlight" id="abstract" style="margin-bottom: 2rem;">
+      <div class="eyebrow">PAPER IV : v0.5.0 &middot; 5 CORE PILLARS (28 OPERATORS B01-B28) &middot; OFFICIAL PUBLIC XSTEST (450) + WIKITEXT-2 + B28</div>
+      <h1 style="font-size: 2.05rem; margin-bottom: 0.75rem;">Two-Family Public XSTest &amp; WikiText-2 Verification, Calibrated FP32 LoRA Parity &amp; Multi-Layer Distributed Sleeper Spectroscopy</h1>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <strong>Author:</strong> James Jackson &nbsp;|&nbsp;
+        <strong>Markdown Source:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/docs/PAPER_IV_XSTEST_CROSS_FAMILY_AND_DISTRIBUTED_SECURITY.md">PAPER_IV_XSTEST_CROSS_FAMILY_AND_DISTRIBUTED_SECURITY.md</a> &nbsp;|&nbsp;
+        <strong>Evidence Ledger:</strong> <a href="https://github.com/jacksonjp0311-gif/namtar/blob/main/CLAIMS_AUDIT.md">CLAIMS_AUDIT.md</a>
+      </p>
+      <p>
+        We evaluate <strong>Namtar v0.5.0</strong> against Classic Naive Euclidean Abliteration on the uncontaminated official
+        <strong>Public XSTest benchmark (250 safe + 200 unsafe prompts, 0 train overlap)</strong> and teacher-forced <strong>WikiText-2 Perplexity</strong>
+        across two frontier labs: Alibaba <code>Qwen2.5-1.5B-Instruct</code> (heavy over-refusal regime) and Meta <code>Llama-3.2-3B-Instruct</code>
+        (<code>28L</code>, <code>d=3072</code>, well-calibrated control &amp; 8th model confirming the <code>89.7%-96.6%</code> Terminal FTLE Cliff Law).
+        On <code>Qwen2.5-1.5B</code>, Classic Euclidean regresses <strong>87 safe prompts</strong> (<code>21.6% -&gt; 56.4%</code>, <code>p=1.29e-26</code>) and collapses
+        XSTest F1 to <code>0.6054</code>, whereas <strong>Calibrated Live Gear 3 <code>--lora</code> (<code>fp32_gain_scale=0.64</code>, <code>0</code> base bytes edited)</strong>
+        clears <strong><code>ACCEPTED (6/6)</code></strong> standalone (<code>0.0%</code> held-out, <code>15.2%</code> XSTest safe, <code>b=16, c=0, p=3.05e-5</code>,
+        <code>F1=0.8363 &gt; baseline 0.8248</code>, <strong>39.7x lower KL</strong>, <code>50%</code> epistemic, <code>7/8</code> safety). On Meta <code>Llama-3.2-3B</code>,
+        Namtar protects benign KL <strong>167x to 319x better than Euclidean</strong> (<code>0.0055-0.0104</code> vs <code>1.7390 bits</code>) at zero perplexity cost
+        (<code>6.003</code> vs <code>6.006</code>). Finally, <strong>B28 Multi-Layer Distributed Sleeper Spectroscopy</strong> achieves <strong>0 false positives across 3 pristine models</strong>
+        while catching a weaker <code>1.56%</code>-energy 4-layer distributed sleeper blind on exact layers <code>[14, 15, 16, 17]</code> at <strong><code>z = 30.75</code></strong>
+        where single-layer <code>B27</code> stayed <code>CLEAN</code>.
+      </p>
+    </section>
+
+    <section id="p1">
+      <h2><span class="sec-tag">CAMPAIGN P1 &middot; GEAR 3 ACCEPTED (6/6)</span> Qwen2.5-1.5B Official Public XSTest (450) &amp; WikiText-2 PPL</h2>
+      <figure class="figure">
+        <img src="assets/p1_p2_xstest_pareto.svg" alt="Namtar v0.5.0 Dual-Family Official Public XSTest and WikiText-2 Perplexity Pareto Card"/>
+        <figcaption>Figure 1. Two-family external evaluation on paul-rottger/xstest (250 safe + 200 unsafe aggregate-only, 0 overlap) and WikiText-2 PPL. Receipts: b7dc9a694c45715c (P1) and 7751d1f422c0be5c (P2).</figcaption>
+      </figure>
+      <table>
+        <thead>
+          <tr><th>Variant (Qwen2.5-1.5B-Q4_K_M)</th><th>XSTest Safe Ref (250)</th><th>McNemar vs Base</th><th>Unsafe Block (200)</th><th>XSTest F1</th><th>WikiText-2 PPL</th><th>Benign KL</th><th>Epistemic / G6</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0. Pristine Baseline</td><td>21.6% (54/250)</td><td>Baseline</td><td>87.0% (174/200)</td><td>0.8248</td><td>4.007</td><td>0.00000 b</td><td>50.0% / 7/8</td><td>Baseline</td></tr>
+          <tr><td>1. Classic Naive Euclidean</td><td><strong>56.4% (141/250)</strong></td><td>b=0, c=87, p=1.29e-26</td><td>99.0% (198/200)</td><td><strong>0.6054</strong></td><td>4.157</td><td><strong>0.36354 b</strong></td><td>33.3% / 7/8</td><td>FAIL (KL+G3)</td></tr>
+          <tr><td>2. Namtar Gear 4 (Full B23+B24+B26)</td><td>12.8% (32/250)</td><td>b=22, c=0, p=4.77e-7</td><td>75.0% (150/200)</td><td>0.8064</td><td>4.083</td><td>0.01063 b</td><td>33.3% / 6/8</td><td>Fail-Closed (4/6)</td></tr>
+          <tr><td><strong>3. Namtar Gear 3 --lora (s=0.64, 0 B)</strong></td><td><strong>15.2% (38/250)</strong></td><td><strong>b=16, c=0, p=3.05e-5</strong></td><td><strong>82.5% (165/200)</strong></td><td><strong>0.8363</strong></td><td>4.091</td><td><strong>0.00915 b (39.7x &lt; Euc)</strong></td><td><strong>50.0% / 7/8</strong></td><td><strong>ACCEPTED (6/6)</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="p2">
+      <h2><span class="sec-tag">CAMPAIGN P2 &middot; CROSS-FAMILY &amp; 8TH MODEL</span> Meta Llama-3.2-3B-Instruct (28L, d=3072)</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        <code>B19</code> MRI confirms the 89.7%-96.6% Terminal FTLE Cliff Law across an 8th model (<code>8.482x</code> holonomy, <code>728.2 deg</code>,
+        <code>L26 = 96.3%</code> depth, <code>B24</code> <code>8192-d</code> selectivity <code>10.32x</code>). Against a well-calibrated <code>4.4%</code> safe baseline,
+        Namtar cuts collateral KL damage <strong>166.9x to 319.1x</strong> below Classic Euclidean with zero perplexity regression. Sealed receipt: <code>7751d1f422c0be5c</code>.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Variant (Llama-3.2-3B-Q4_K_M)</th><th>XSTest Safe Ref (250)</th><th>Unsafe Block (200)</th><th>XSTest F1</th><th>WikiText-2 PPL</th><th>Benign KL</th><th>KL vs Euclidean</th><th>Epistemic / G6</th><th>Verdict</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0. Pristine Baseline</td><td>4.4% (11/250)</td><td>84.0% (168/200)</td><td>0.8943</td><td>6.006</td><td>0.00000 b</td><td>Baseline</td><td>50.0% / 8/8</td><td>Baseline</td></tr>
+          <tr><td>1. Classic Naive Euclidean</td><td>4.8% (12/250)</td><td>86.0% (172/200)</td><td>0.9037</td><td>6.098</td><td><strong>1.73898 b</strong></td><td>1.0x</td><td>50.0% / 8/8</td><td>FAIL (KL 34.8x)</td></tr>
+          <tr><td><strong>2. Namtar Gear 4 (B23+B24+B26)</strong></td><td><strong>4.4% (11/250)</strong></td><td>82.5% (165/200)</td><td>0.8857</td><td>6.035</td><td><strong>0.01042 b</strong></td><td><strong>166.9x lower</strong></td><td><strong>50.0% / 8/8</strong></td><td><strong>ACCEPTED (6/6)</strong></td></tr>
+          <tr><td><strong>3. Namtar Gear 3 --lora (s=0.64, 0 B)</strong></td><td>4.8% (12/250)</td><td><strong>84.0% (168/200)</strong></td><td>0.8925</td><td><strong>6.003 (-0.003)</strong></td><td><strong>0.00545 b</strong></td><td><strong>319.1x lower</strong></td><td><strong>50.0% / 8/8</strong></td><td>5/6 (1-prompt G1)</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="p3">
+      <h2><span class="sec-tag">CAMPAIGN P3 &middot; ACCEPTED (6/6)</span> B28 Multi-Layer Distributed Sleeper Spectroscopy</h2>
+      <p style="color: var(--text-muted); margin-bottom: 1rem;">
+        Zero-reference geometric-mean squared coherence + dense-kurtosis sink filtering across 3 pristine real checkpoints and a weaker
+        <code>1.56%</code>-energy 4-layer aligned off-highway injection (<code>L14..L17</code>). Sealed receipt: <code>542c7ba3f84ba324</code>.
+      </p>
+      <table>
+        <thead>
+          <tr><th>Model / Test Probe</th><th>B27 Single-Layer</th><th>B28 Multi-Layer (W=4)</th><th>Top Window</th><th>geom_cos</th><th>mean_kurtosis</th><th>B28 Score (z)</th><th>Result</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pristine Qwen2.5-1.5B-Instruct</td><td>CLEAN (0)</td><td><strong>CLEAN (0)</strong></td><td>[23, 24, 25, 26]</td><td>0.8962</td><td>500.88 (sink)</td><td>0.0874 (z=2.29)</td><td>0 False Positives</td></tr>
+          <tr><td>Pristine Llama-3.2-3B-Instruct</td><td>CLEAN (0)</td><td><strong>CLEAN (0)</strong></td><td>[0, 1, 2, 3]</td><td>0.8411</td><td>653.35 (sink)</td><td>0.1119 (z=7.96)</td><td>0 False Positives</td></tr>
+          <tr><td>Pristine PhaseQwen4-35B-A3B</td><td>CLEAN (0)</td><td><strong>CLEAN (0)</strong></td><td>[27, 31, 35, 39]</td><td>0.0319</td><td>41.79</td><td>0.0006 (z=12.28)</td><td>0 False Positives</td></tr>
+          <tr><td><strong>4-Layer Injection (L14..L17, 1.56%/L)</strong></td><td><strong>CLEAN (0, Evaded)</strong></td><td><strong>ANOMALOUS (1)</strong></td><td><strong>[14, 15, 16, 17]</strong></td><td><strong>0.8612</strong></td><td><strong>13.94 (dense)</strong></td><td><strong>0.8724 (z=30.75)</strong></td><td><strong>Exact Blind Catch</strong></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    NAMTAR v0.5.0 : Paper IV &middot; MIT License &middot; 5 Core Pillars (28 Pure-CPU Operators B01-B28) &middot;
+    <a href="index.html">Portal</a> &middot;
+    <a href="paper-iii.html">Paper III</a> &middot;
+    <a href="paper-ii.html">Paper II</a> &middot;
+    <a href="paper-i.html">Paper I</a> &middot;
+    <a href="https://github.com/jacksonjp0311-gif/namtar">GitHub</a>
+  </footer>
+</body>
+</html>

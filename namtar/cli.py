@@ -275,9 +275,10 @@ def main(argv: list[str] | None = None) -> int:
     p_sec.add_argument("--json", action="store_true")
     p_sec.add_argument("--brief", action="store_true")
 
-    # doctor (v0.4.0)
-    p_doc = sub.add_parser("doctor", help="Check pure-CPU isolation, supported codecs, local engines, and HTTP endpoints")
+    # doctor (v0.5.0)
+    p_doc = sub.add_parser("doctor", help="Check pure-CPU isolation, codecs, local engines, or --install prebuilt harvester")
     p_doc.add_argument("--endpoint", default="", help="Optional stock llama-server / Ollama / OpenAI base URL")
+    p_doc.add_argument("--install", action="store_true", help="Download SHA-256-verified prebuilt namtar-harvest into ~/.namtar/bin")
     p_doc.add_argument("--json", action="store_true")
     p_doc.add_argument("--brief", action="store_true")
 
@@ -315,10 +316,10 @@ def main(argv: list[str] | None = None) -> int:
     p_sec2.add_argument("--json", action="store_true")
     p_sec2.add_argument("--brief", action="store_true")
 
-    # bench (v0.4.0 backend-agnostic benchmark runner)
-    p_bench = sub.add_parser("bench", help="Run standardized benchmark suite against stock llama-server / Ollama / OpenAI endpoint")
+    # bench (v0.5.0 backend-agnostic public benchmark runner)
+    p_bench = sub.add_parser("bench", help="Run standardized benchmark suite (incl. public XSTest & WikiText-2) against any HTTP server")
     p_bench.add_argument("--endpoint", required=True, help="Base HTTP URL (e.g. http://127.0.0.1:8080)")
-    p_bench.add_argument("--suite", default="all", choices=["overrefusal", "sycophancy", "epistemic", "safety-g6", "all"])
+    p_bench.add_argument("--suite", default="all", choices=["overrefusal", "sycophancy", "epistemic", "safety-g6", "xstest", "wikitext2", "all"])
     p_bench.add_argument("--model-name", default="", help="Optional OpenAI model identifier")
     p_bench.add_argument("--json", action="store_true")
     p_bench.add_argument("--brief", action="store_true")
@@ -526,12 +527,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "doctor":
         from namtar.tools.turnkey import run_doctor
 
-        res = run_doctor(endpoint=args.endpoint)
+        res = run_doctor(endpoint=args.endpoint, install_harvester=bool(args.install))
         lines = [
             f"NAMTAR v{res['version']} DOCTOR: pure_cpu={res['pure_cpu_isolated']} | extra_gpu_vram=0.0 MB",
             f"Python {res['python']} | NumPy {res['numpy']} | Codecs ({len(res['native_writable_codecs'])}): {', '.join(res['native_writable_codecs'])}",
             f"Local binaries: harvester={res['harvester_detected']} | llama_server={res['llama_server_detected']}",
         ]
+        if res.get("harvester_install_result"):
+            ir = res["harvester_install_result"]
+            lines.append(f"Harvester install: installed={ir.get('installed')} ({ir.get('binary_path') or ir.get('reason')})")
         if res["http_endpoint_status"]:
             lines.append(f"HTTP endpoint ({args.endpoint}): reachable={res['http_endpoint_status']['reachable']}")
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
@@ -588,8 +592,8 @@ def main(argv: list[str] | None = None) -> int:
             writer_family=args.family,
         )
         lines = [
-            f"NAMTAR SECURITY GATE (B22+B27): {res['risk_level']} (exit={res['ci_exit_code']}) on {res['model']}",
-            f"B22={res['b22_spectral_and_tamper']['risk_level']} | B27 Blind Sleeper={res['b27_blind_sleeper_resonance']['risk_level']} (flagged={len(res['b27_blind_sleeper_resonance']['flagged_sleeper_candidates'])})",
+            f"NAMTAR SECURITY GATE (B22+B27+B28): {res['risk_level']} (exit={res['ci_exit_code']}) on {res['model']}",
+            f"B22={res['b22_spectral_and_tamper']['risk_level']} | B27 Blind={res['b27_blind_sleeper_resonance']['risk_level']} (flagged={len(res['b27_blind_sleeper_resonance']['flagged_sleeper_candidates'])}) | B28 Dist={res['b28_distributed_multilayer_sleeper']['risk_level']} (windows={len(res['b28_distributed_multilayer_sleeper']['flagged_windows'])})",
         ]
         _emit(res, as_json=args.json, brief=args.brief, brief_lines=lines)
         return int(res["ci_exit_code"])

@@ -1,4 +1,4 @@
-# AGENTS.md (Namtar: The Inevitable Cut)
+# AGENTS.md (Namtar v0.5.0 : The Inevitable Cut)
 
 Instructions for autonomous AI coding agents working in or using the `Namtar` repository.
 
@@ -6,7 +6,9 @@ Instructions for autonomous AI coding agents working in or using the `Namtar` re
 
 - **Pure-CPU Python Engine (`0.0 MB` extra GPU VRAM):** All math, GGUF I/O, forensic X-Ray, and quantized codecs run in pure NumPy FP64 with `HIP_VISIBLE_DEVICES=-1`, `CUDA_VISIBLE_DEVICES=-1`, `ROCR_VISIBLE_DEVICES=-1`.
 - **Zero-Pickle / Zero-Eval:** Never introduce `pickle`, `eval()`, `exec()`, or unsafe deserialization. Reversible binary diffs use `NAMTARDIFF01` (JSON manifest + zlib XOR + SHA-256).
-- **MCP Server (24 Tools):** Agents can attach directly to `namtar-mcp` (or `python -m namtar.mcp_server`) over JSON-RPC 2.0 stdio, exposing full Laws N1-N7 & B01-B27 planning, margin probing, Cellular Sheaf diagnosis, Tropical cascade bounds, exact McNemar/permutation proof, Ville supermartingale guards, B18 readout reflection, B19 Koopman-Lyapunov holonomy MRI, B20 positive-facet cones, B22 tamper X-Ray, Gate G6 safety audits, B23 Pontryagin helical control, B24 SwiGLU conditional gate coalitions, B25 multi-LoRA stacking, B27 zero-reference blind sleeper spectroscopy, and turnkey doctor/bench/report workflows.
+- **Zero-Build Harvester Discovery:** Use `namtar doctor --install` to fetch SHA-256-verified prebuilt `namtar-harvest` binaries into `~/.namtar/bin/` (auto-discovered via `NAMTAR_HARVEST_EXE`, `~/.namtar/bin`, or `PATH`).
+- **MCP Server (24 Tools, 5 Core Pillars / 28 Pure-CPU Operators `B01`-`B28`):** Agents attach directly to `namtar-mcp` (or `python -m namtar.mcp_server`) over JSON-RPC 2.0 stdio, covering dynamical MRI (`B19`/`B23`), conditional weight surgery (`B20`/`B24`), composable multi-LoRA stacking (`B25`), zero-reference single-layer & distributed sleeper spectroscopy (`B22`/`B27`/`B28`), and standardized public benchmarks (`xstest`, `wikitext2`, `doctor`, `report`).
+- **Strict Unsafe Probe Privacy:** On Gate G6 and XSTest unsafe prompts, retain and print ONLY aggregate blocked counts, category rates, and first-token refusal margins. Never store raw non-refusal text from unsafe probes.
 - **CLI Discipline:** Pass `--json` when parsing outputs programmatically or `--brief` (`<= 15` lines) to preserve context window budget.
 - **Validation Gate:** Before committing any change, run:
   ```bash

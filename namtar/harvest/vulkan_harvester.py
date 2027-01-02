@@ -196,6 +196,7 @@ class LlamaServerClient:
         temperature: float = 0.0,
         seed: int = 42,
         stop: list[str] | None = None,
+        cache_prompt: bool = False,
     ) -> dict[str, Any]:
         """Query llama.cpp native `/completion` with `n_probs` for exact next-token KL or direct completion."""
         payload: dict[str, Any] = {
@@ -204,7 +205,7 @@ class LlamaServerClient:
             "n_probs": int(n_probs),
             "temperature": float(temperature),
             "seed": int(seed),
-            "cache_prompt": False,
+            "cache_prompt": bool(cache_prompt),
             "stream": False,
         }
         if stop:

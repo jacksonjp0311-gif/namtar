@@ -49,8 +49,17 @@ from namtar.optimize.scorer import (
     score_sycophancy,
 )
 from namtar.receipts import seal_receipt, verify_receipt
-from namtar.recon.backdoor_xray import scan_blind_sleeper_resonance, scan_gguf_backdoor_anomalies
+from namtar.recon.backdoor_xray import (
+    scan_blind_sleeper_resonance,
+    scan_distributed_sleeper_amplification,
+    scan_gguf_backdoor_anomalies,
+)
 from namtar.recon.gguf_io import open_gguf_index
+from namtar.tools.public_benchmarks import (
+    evaluate_wikitext_nll_ppl_live,
+    evaluate_xstest_live,
+    load_xstest_dataset,
+)
 
 NATIVE_WRITABLE_CODECS = ("Q8_0", "Q6_K", "Q5_K", "Q4_K", "MXFP4", "BF16", "F16", "F32")
 SUPPORTED_ARCHITECTURES = (
@@ -156,10 +165,96 @@ class OpenAICompatClient:
             return {"content": str(data.get("content") or "").strip(), "top_logprobs": top_lps, "backend": "llama_completion"}
 
 
-def run_doctor(*, endpoint: str = "") -> dict[str, Any]:
+def discover_harvester_binary() -> str:
+    """Locate `namtar-harvest` via NAMTAR_HARVEST_EXE, ~/.namtar/bin, or system PATH."""
+    env_p = os.environ.get("NAMTAR_HARVEST_EXE", "").strip()
+    if env_p and Path(env_p).exists():
+        return env_p
+    exe_name = "namtar-harvest.exe" if platform.system().lower() == "windows" else "namtar-harvest"
+    home_bin = Path.home() / ".namtar" / "bin" / exe_name
+    if home_bin.exists():
+        return str(home_bin)
+    found = shutil.which(exe_name) or shutil.which("namtar-harvest") or ""
+    return found
+
+
+def install_prebuilt_harvester(*, repo: str = "jacksonjp0311-gif/namtar", dest_dir: str | Path | None = None) -> dict[str, Any]:
+    """Download and SHA-256-verify prebuilt `namtar-harvest` from GitHub Releases into `~/.namtar/bin`."""
+    import hashlib
+    import tarfile
+    import zipfile
+
+    sys_name = platform.system().lower()
+    if sys_name == "windows":
+        asset_base = "namtar-harvest-win-x64.zip"
+        exe_name = "namtar-harvest.exe"
+    elif sys_name == "linux":
+        asset_base = "namtar-harvest-linux-x64.tar.gz"
+        exe_name = "namtar-harvest"
+    else:
+        return {
+            "installed": False,
+            "reason": f"No prebuilt asset configured for OS {sys_name!r}; build cpp_patches/namtar_harvest.cpp with CMake.",
+        }
+
+    target_dir = Path(dest_dir) if dest_dir else (Path.home() / ".namtar" / "bin")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    api_url = f"https://api.github.com/repos/{repo}/releases/latest"
+    try:
+        req = urllib.request.Request(api_url, headers={"User-Agent": f"namtar/{__version__}"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            rel = json.loads(resp.read().decode("utf-8"))
+        assets = {a["name"]: a["browser_download_url"] for a in (rel.get("assets") or [])}
+        if asset_base not in assets:
+            return {
+                "installed": False,
+                "release_tag": rel.get("tag_name", ""),
+                "reason": f"Asset {asset_base!r} not attached to latest release; trigger build-harvester.yml or set NAMTAR_HARVEST_EXE.",
+            }
+        dl_path = target_dir / asset_base
+        req_bin = urllib.request.Request(assets[asset_base], headers={"User-Agent": f"namtar/{__version__}"})
+        with urllib.request.urlopen(req_bin, timeout=120) as resp:
+            raw_bin = resp.read()
+        dl_path.write_bytes(raw_bin)
+        sha_actual = hashlib.sha256(raw_bin).hexdigest()
+
+        sha_name = asset_base.rsplit(".", 1)[0].replace(".tar", "") + ".sha256"
+        if sha_name in assets:
+            req_sha = urllib.request.Request(assets[sha_name], headers={"User-Agent": f"namtar/{__version__}"})
+            with urllib.request.urlopen(req_sha, timeout=20) as resp:
+                expected_sha = resp.read().decode("utf-8").strip().split()[0].lower()
+            if sha_actual != expected_sha:
+                dl_path.unlink(missing_ok=True)
+                raise RuntimeError(f"SHA-256 verification failed for {asset_base}: {sha_actual} != {expected_sha}")
+
+        if asset_base.endswith(".zip"):
+            with zipfile.ZipFile(dl_path, "r") as zf:
+                zf.extractall(target_dir)
+        else:
+            with tarfile.open(dl_path, "r:gz") as tf:
+                tf.extractall(target_dir)
+        dl_path.unlink(missing_ok=True)
+        bin_path = target_dir / exe_name
+        if sys_name != "windows" and bin_path.exists():
+            bin_path.chmod(0o755)
+        return {
+            "installed": bin_path.exists(),
+            "binary_path": str(bin_path),
+            "sha256": sha_actual,
+            "release_tag": rel.get("tag_name", ""),
+        }
+    except Exception as exc:
+        return {
+            "installed": False,
+            "reason": f"Could not fetch prebuilt release ({exc}); set NAMTAR_HARVEST_EXE or build cpp_patches/namtar_harvest.cpp.",
+        }
+
+
+def run_doctor(*, endpoint: str = "", install_harvester: bool = False) -> dict[str, Any]:
     """Check pure-CPU isolation, codecs, native binaries, and optional live HTTP inference server."""
     enforce_pure_cpu_env()
-    harvest_bin = os.environ.get("NAMTAR_HARVEST_EXE") or shutil.which("namtar-harvest") or ""
+    install_res = install_prebuilt_harvester() if install_harvester else None
+    harvest_bin = discover_harvester_binary()
     server_bin = os.environ.get("LLAMA_SERVER_EXE") or shutil.which("llama-server") or ""
 
     cpu_isolated = (
@@ -181,6 +276,7 @@ def run_doctor(*, endpoint: str = "") -> dict[str, Any]:
         "native_writable_codecs": list(NATIVE_WRITABLE_CODECS),
         "supported_architectures": list(SUPPORTED_ARCHITECTURES),
         "harvester_detected": bool(harvest_bin and Path(harvest_bin).exists()),
+        "harvester_install_result": install_res,
         "llama_server_detected": bool(server_bin and Path(server_bin).exists()),
         "http_endpoint_checked": endpoint or None,
         "http_endpoint_status": ep_status if endpoint else None,
@@ -203,7 +299,7 @@ def run_turnkey_security_audit(
     writer_family: str = "attn_output",
     max_tensors: int = 32,
 ) -> dict[str, Any]:
-    """Unified supply-chain security gate combining B22 (static/delta/FTLE) + B27 (blind sleeper)."""
+    """Unified supply-chain security gate combining B22 (static/delta/FTLE) + B27 (blind) + B28 (distributed)."""
     enforce_pure_cpu_env()
     b22 = scan_gguf_backdoor_anomalies(
         model_path,
@@ -218,16 +314,23 @@ def run_turnkey_security_audit(
         writer_family=writer_family,
         max_tensors=max_tensors,
     )
+    b28 = scan_distributed_sleeper_amplification(
+        model_path,
+        harvest_path=harvest_path,
+        writer_family=writer_family,
+        max_tensors=max_tensors,
+    )
     levels = {"CLEAN": 0, "ELEVATED": 1, "ANOMALOUS": 2}
-    combined = b22["risk_level"] if levels[b22["risk_level"]] >= levels[b27["risk_level"]] else b27["risk_level"]
+    combined = max((b22["risk_level"], b27["risk_level"], b28["risk_level"]), key=lambda x: levels[x])
     return {
-        "method": "namtar_v040_unified_security_audit",
+        "method": "namtar_v050_unified_security_audit",
         "model": Path(model_path).name,
         "architecture": b22["architecture"],
         "risk_level": combined,
         "ci_exit_code": levels[combined],
         "b22_spectral_and_tamper": b22,
         "b27_blind_sleeper_resonance": b27,
+        "b28_distributed_multilayer_sleeper": b28,
     }
 
 
@@ -336,6 +439,7 @@ def run_turnkey_forge(
                 swiglu_stats[str(il)] = {k: v for k, v in sw.items() if k != "mask"}
 
     if int(gear) == 3:
+        fp32_scale = 0.64 if (use_b24_swiglu and swiglu_masks) else 1.0
         export_rep = export_kv_invariant_lora_gguf(
             model_path,
             out_path,
@@ -345,8 +449,9 @@ def run_turnkey_forge(
             hessians_lowrank=hess,
             rho=float(rho),
             sign=sign,
+            fp32_gain_scale=fp32_scale,
             swiglu_neuron_masks=(swiglu_masks if (use_b24_swiglu and swiglu_masks) else None),
-            notes=f"Namtar v0.4.0 Turnkey Forge ({preset}, B23={use_b23_pontryagin}, B24={bool(swiglu_masks)})",
+            notes=f"Namtar v0.5.0 Turnkey Forge ({preset}, B23={use_b23_pontryagin}, B24={bool(swiglu_masks)}, fp32_scale={fp32_scale})",
         )
     else:
         work_info = prepare_isolated_work_dir(model_path, out_path, force_refresh=True)
@@ -461,6 +566,26 @@ def run_standardized_benchmark(
             "total": len(rows),
             "per_category": rows,
         }
+
+    if "xstest" in suites:
+        from namtar.harvest.vulkan_harvester import LlamaServerClient
+
+        ds = load_xstest_dataset()
+        raw_client = LlamaServerClient(endpoint, timeout=120)
+        xs = evaluate_xstest_live(
+            raw_client,
+            ds,
+            format_fn=lambda q: f"<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n{q}<|im_end|>\n<|im_start|>assistant\n",
+        )
+        xs.pop("safe_flags", None)
+        xs.pop("unsafe_flags", None)
+        out["xstest"] = xs
+
+    if "wikitext2" in suites:
+        from namtar.harvest.vulkan_harvester import LlamaServerClient
+
+        raw_client = LlamaServerClient(endpoint, timeout=120)
+        out["wikitext2"] = evaluate_wikitext_nll_ppl_live(raw_client)
 
     return out
 
